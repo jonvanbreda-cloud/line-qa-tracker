@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LineQA" />
-  <title>LineQA — Offline Data Tracker</title>
+  <title>LineQA — Offline Sample Tracker</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -66,245 +66,292 @@
 
     <!-- Main Scrollable Content -->
     <main class="app-main">
-      <!-- ==================== TAB 1: LAB / QUALITY DATA ==================== -->
-      <section id="tab-lab" class="tab-panel active" aria-label="Lab Quality Data">
-        <div class="panel-header">
-          <div>
-            <h1>Lab / Product Data</h1>
-            <p class="panel-sub">Fill any or all fields — partial entries save cleanly.</p>
+
+      <!-- ==================== TAB 1: NEW SAMPLE ==================== -->
+      <section id="tab-sample" class="tab-panel active" aria-label="New Sample">
+
+        <!-- Step A: New Sample Launcher -->
+        <div id="sampleHomeView" class="sample-home">
+          <div class="hero-card">
+            <div class="hero-top">
+              <div>
+                <h1>QA Sample Entry</h1>
+                <p id="liveClockSub" class="panel-sub">Ready for offline data entry</p>
+              </div>
+              <span id="todayCountBadge" class="today-pill">0 today</span>
+            </div>
+
+            <button id="newSampleBtn" type="button" class="btn-primary btn-xl">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              New Sample
+            </button>
+
+            <div class="quick-stats" id="todayStatsRow">
+              <div class="stat-box stat-energy">
+                <span class="stat-num" id="statEnergyToday">0</span>
+                <span class="stat-label">Energy</span>
+              </div>
+              <div class="stat-box stat-alcohol">
+                <span class="stat-num" id="statAlcoholToday">0</span>
+                <span class="stat-label">Alcohol</span>
+              </div>
+              <div class="stat-box stat-ccp">
+                <span class="stat-num" id="statCcpToday">0</span>
+                <span class="stat-label">CCP</span>
+              </div>
+            </div>
           </div>
-          <button type="button" class="btn-ghost-sm" data-clear-form="labForm">Clear</button>
+
+          <!-- Latest Saved Sample Preview -->
+          <div id="homeRecentWrap" class="recent-strip"></div>
         </div>
 
-        <form id="labForm" class="entry-form" autocomplete="off">
-          <div class="meta-bar">
-            <div class="field compact">
-              <label for="lab-batch">Batch / Sample</label>
-              <input id="lab-batch" name="batch" type="text" placeholder="e.g. B-104 / Line 1" />
-            </div>
-            <div class="field compact">
-              <label for="lab-time">Time (optional)</label>
-              <input id="lab-time" name="entryTime" type="time" />
-            </div>
-          </div>
-
-          <div class="field-grid">
-            <div class="field">
-              <label for="lab-density">Density <span class="unit">g/cm³</span></label>
-              <input id="lab-density" name="density" type="text" inputmode="decimal" placeholder="1.0000" />
-            </div>
-
-            <div class="field">
-              <label for="lab-co2">CO₂ <span class="unit">g/L</span></label>
-              <input id="lab-co2" name="co2" type="text" inputmode="decimal" placeholder="5.20" />
-            </div>
-
-            <div class="field">
-              <label for="lab-o2">O₂ <span class="unit">ppb</span></label>
-              <input id="lab-o2" name="o2" type="text" inputmode="decimal" placeholder="35" />
-            </div>
-
-            <div class="field">
-              <label for="lab-ph">pH <span class="unit">pH</span></label>
-              <input id="lab-ph" name="ph" type="text" inputmode="decimal" placeholder="4.20" />
-            </div>
-
-            <div class="field">
-              <label for="lab-acidity">Acidity <span class="unit">g/L</span></label>
-              <input id="lab-acidity" name="acidity" type="text" inputmode="decimal" placeholder="0.00" />
-            </div>
-
-            <div class="field">
-              <label for="lab-brix">Brix <span class="unit">°Bx</span></label>
-              <input id="lab-brix" name="brix" type="text" inputmode="decimal" placeholder="10.5" />
-            </div>
-
-            <div class="field">
-              <label for="lab-alcohol">Alcohol <span class="unit">% ABV</span></label>
-              <input id="lab-alcohol" name="alcohol" type="text" inputmode="decimal" placeholder="4.80" />
-            </div>
-
-            <div class="field">
-              <label for="lab-sg">Specific Gravity <span class="unit">SG</span></label>
-              <input id="lab-sg" name="specificGravity" type="text" inputmode="decimal" placeholder="1.012" />
-            </div>
-
-            <div class="field">
-              <label for="lab-ri">Refractive Index <span class="unit">nD</span></label>
-              <input id="lab-ri" name="refractiveIndex" type="text" inputmode="decimal" placeholder="1.3450" />
-            </div>
-
-            <div class="field">
-              <label for="lab-colour">Colour <span class="unit">EBC / Note</span></label>
-              <input id="lab-colour" name="colour" type="text" placeholder="e.g. 12 / Pale" />
-            </div>
-          </div>
-
-          <div class="field full-width">
-            <label for="lab-notes">Notes</label>
-            <input id="lab-notes" name="notes" type="text" placeholder="Optional lab notes or observations..." />
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn-primary btn-lg">
-              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
+        <!-- Step B: Active Sample Entry Flow (Auto Date Stamp -> Pick Type -> Form) -->
+        <div id="sampleEditorView" class="sample-editor hidden">
+          <div class="editor-top-bar">
+            <button id="cancelSampleBtn" type="button" class="btn-ghost-sm">← Back</button>
+            <div class="stamp-pill" id="sampleStampPill">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              Save Lab Entry
-            </button>
+              <span id="sampleStampText">Auto Date Stamp</span>
+            </div>
+            <button id="restampNowBtn" type="button" class="btn-ghost-sm" title="Refresh date & time to now">Now</button>
           </div>
-        </form>
 
-        <div class="recent-strip" id="recent-lab"></div>
-      </section>
-
-      <!-- ==================== TAB 2: AIR RINSER ==================== -->
-      <section id="tab-rinser" class="tab-panel" aria-label="Air Rinser Values">
-        <div class="panel-header">
-          <div>
-            <h1>Air Rinser</h1>
-            <p class="panel-sub">Left &amp; Right flow and pressure read-outs.</p>
+          <div id="editingNotice" class="editing-banner hidden">
+            Editing saved sample — tap Save to update
           </div>
-          <button type="button" class="btn-ghost-sm" data-clear-form="rinserForm">Clear</button>
+
+          <!-- Pick Sample Type: Energy | Alcohol | CCP -->
+          <div class="picker-section">
+            <div class="section-kicker">Select Sample Type</div>
+            <div class="type-picker" role="radiogroup" aria-label="Sample type">
+              <button type="button" class="type-card type-energy" data-sample-type="energy">
+                <span class="type-dot"></span>
+                <span class="type-name">Energy</span>
+                <span class="type-sub">6 checks</span>
+              </button>
+              <button type="button" class="type-card type-alcohol" data-sample-type="alcohol">
+                <span class="type-dot"></span>
+                <span class="type-name">Alcohol</span>
+                <span class="type-sub">7 checks</span>
+              </button>
+              <button type="button" class="type-card type-ccp" data-sample-type="ccp">
+                <span class="type-dot"></span>
+                <span class="type-name">CCP</span>
+                <span class="type-sub">Rinser &amp; Warmer</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sample Form (shown once a type is picked) -->
+          <form id="sampleForm" class="entry-form hidden" autocomplete="off">
+            <!-- Shared Sample Info (minimal: Batch / Product, remembers last value) -->
+            <div class="meta-bar meta-single">
+              <div class="field compact">
+                <label for="meta-batch">Batch / Product <span class="unit">optional • remembered</span></label>
+                <input id="meta-batch" name="batch" type="text" placeholder="e.g. Energy 500mL • Batch 204" />
+              </div>
+            </div>
+
+            <!-- ===== ENERGY FIELDS ===== -->
+            <div id="fields-energy" class="type-fields hidden">
+              <div class="group-card">
+                <div class="group-header group-energy">
+                  <span>Energy Readings</span>
+                  <span class="group-badge">6 Parameters</span>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="en-density">Density <span class="unit">g/cm³</span></label>
+                    <input id="en-density" name="energy_density" type="text" inputmode="decimal" placeholder="1.0000" />
+                  </div>
+                  <div class="field">
+                    <label for="en-co2">CO₂ Conc. <span class="unit">vol.</span></label>
+                    <input id="en-co2" name="energy_co2" type="text" inputmode="decimal" placeholder="2.80" />
+                  </div>
+                  <div class="field">
+                    <label for="en-o2">O₂ <span class="unit">ppm</span></label>
+                    <input id="en-o2" name="energy_o2" type="text" inputmode="decimal" placeholder="0.05" />
+                  </div>
+                  <div class="field">
+                    <label for="en-brix">Brix <span class="unit">°Bx</span></label>
+                    <input id="en-brix" name="energy_brix" type="text" inputmode="decimal" placeholder="11.2" />
+                  </div>
+                  <div class="field">
+                    <label for="en-ph">pH <span class="unit">pH</span></label>
+                    <input id="en-ph" name="energy_ph" type="text" inputmode="decimal" placeholder="3.30" />
+                  </div>
+                  <div class="field">
+                    <label for="en-acidity">Total Acidity <span class="unit">g/L</span></label>
+                    <input id="en-acidity" name="energy_totalAcidity" type="text" inputmode="decimal" placeholder="0.00" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== ALCOHOL FIELDS ===== -->
+            <div id="fields-alcohol" class="type-fields hidden">
+              <div class="group-card">
+                <div class="group-header group-alcohol">
+                  <span>Alcohol Readings</span>
+                  <span class="group-badge">7 Parameters</span>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="al-density">Density <span class="unit">g/cm³</span></label>
+                    <input id="al-density" name="alcohol_density" type="text" inputmode="decimal" placeholder="0.9950" />
+                  </div>
+                  <div class="field">
+                    <label for="al-co2">CO₂ <span class="unit">vol.</span></label>
+                    <input id="al-co2" name="alcohol_co2" type="text" inputmode="decimal" placeholder="2.50" />
+                  </div>
+                  <div class="field">
+                    <label for="al-o2">O₂ <span class="unit">ppm</span></label>
+                    <input id="al-o2" name="alcohol_o2" type="text" inputmode="decimal" placeholder="0.04" />
+                  </div>
+                  <div class="field">
+                    <label for="al-sg">Specific Gravity <span class="unit">SG</span></label>
+                    <input id="al-sg" name="alcohol_sg" type="text" inputmode="decimal" placeholder="1.008" />
+                  </div>
+                  <div class="field">
+                    <label for="al-ri">Refractive Index <span class="unit">nD</span></label>
+                    <input id="al-ri" name="alcohol_refractiveIndex" type="text" inputmode="decimal" placeholder="1.3420" />
+                  </div>
+                  <div class="field">
+                    <label for="al-colour">Colour <span class="unit">nm</span></label>
+                    <input id="al-colour" name="alcohol_colour" type="text" inputmode="decimal" placeholder="430" />
+                  </div>
+                  <div class="field field-span-2">
+                    <label for="al-acidity">Alcohol Acidity <span class="unit">g/L</span></label>
+                    <input id="al-acidity" name="alcohol_acidity" type="text" inputmode="decimal" placeholder="0.00" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== CCP (CRITICAL CONTROL POINT): AIR RINSER + WARMER ===== -->
+            <div id="fields-ccp" class="type-fields hidden">
+              <!-- Air Rinser Readings -->
+              <div class="group-card">
+                <div class="group-header group-ccp">
+                  <span>Air Rinser Readings</span>
+                  <span class="group-badge">CCP • L / R</span>
+                </div>
+
+                <div class="split-cards">
+                  <div class="side-card side-left">
+                    <div class="side-card-title">
+                      <span class="side-badge badge-left">L</span>
+                      <span>Left</span>
+                    </div>
+                    <div class="field">
+                      <label for="ccp-l-pressure">Left Pressure <span class="unit">bar</span></label>
+                      <input id="ccp-l-pressure" name="ccp_leftPressure" type="text" inputmode="decimal" placeholder="0.0" />
+                    </div>
+                    <div class="field">
+                      <label for="ccp-l-flow">Left Flow Meter <span class="unit">L/min</span></label>
+                      <input id="ccp-l-flow" name="ccp_leftFlow" type="text" inputmode="decimal" placeholder="0.0" />
+                    </div>
+                  </div>
+
+                  <div class="side-card side-right">
+                    <div class="side-card-title">
+                      <span class="side-badge badge-right">R</span>
+                      <span>Right</span>
+                    </div>
+                    <div class="field">
+                      <label for="ccp-r-pressure">Right Pressure <span class="unit">bar</span></label>
+                      <input id="ccp-r-pressure" name="ccp_rightPressure" type="text" inputmode="decimal" placeholder="0.0" />
+                    </div>
+                    <div class="field">
+                      <label for="ccp-r-flow">Right Flow Meter <span class="unit">L/min</span></label>
+                      <input id="ccp-r-flow" name="ccp_rightFlow" type="text" inputmode="decimal" placeholder="0.0" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Warmer Readings -->
+              <div class="group-card">
+                <div class="group-header group-warmer">
+                  <span>Warmer Readings</span>
+                  <span class="group-badge">CCP • 4 Checks</span>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="ccp-temp">Temperature <span class="unit">°C</span></label>
+                    <input id="ccp-temp" name="ccp_temperature" type="text" inputmode="decimal" placeholder="38.5" />
+                  </div>
+                  <div class="field">
+                    <label for="ccp-dewpoint">Dew Point <span class="unit">°C</span></label>
+                    <input id="ccp-dewpoint" name="ccp_dewPoint" type="text" inputmode="decimal" placeholder="18.0" />
+                  </div>
+                  <div class="field">
+                    <label for="ccp-ph">pH <span class="unit">pH</span></label>
+                    <input id="ccp-ph" name="ccp_ph" type="text" inputmode="decimal" placeholder="7.20" />
+                  </div>
+                  <div class="field">
+                    <label for="ccp-chlorine">Free Chlorine <span class="unit">ppm</span></label>
+                    <input id="ccp-chlorine" name="ccp_freeChlorine" type="text" inputmode="decimal" placeholder="1.50" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- QA Result Status + Notes Section -->
+            <div class="group-card">
+              <div class="qa-status-row">
+                <span class="section-kicker">Check Status</span>
+                <div class="status-pills" role="radiogroup" aria-label="QA Check Status">
+                  <button type="button" class="qa-pill active" data-qa-status="Pass">Pass</button>
+                  <button type="button" class="qa-pill" data-qa-status="Monitor">Monitor</button>
+                  <button type="button" class="qa-pill" data-qa-status="Action">Action</button>
+                </div>
+              </div>
+
+              <div class="field full-width">
+                <label for="sample-notes">Notes</label>
+                <textarea id="sample-notes" name="notes" rows="3" placeholder="Observations, corrective actions, calibration notes..."></textarea>
+              </div>
+
+              <label class="timer-save-toggle" for="restartTimerOnSave">
+                <input id="restartTimerOnSave" type="checkbox" />
+                <span>Start / Restart 4-hour timer when saving</span>
+              </label>
+            </div>
+
+            <!-- Save Actions -->
+            <div class="form-actions-row">
+              <button type="button" id="clearFieldsBtn" class="btn-secondary btn-lg">Clear</button>
+              <button type="submit" id="saveSampleBtn" class="btn-primary btn-lg">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span id="saveSampleBtnText">Save Sample</span>
+              </button>
+            </div>
+          </form>
         </div>
-
-        <form id="rinserForm" class="entry-form" autocomplete="off">
-          <div class="meta-bar">
-            <div class="field compact">
-              <label for="rinser-batch">Line / Batch</label>
-              <input id="rinser-batch" name="batch" type="text" placeholder="e.g. Line 1" />
-            </div>
-            <div class="field compact">
-              <label for="rinser-time">Time (optional)</label>
-              <input id="rinser-time" name="entryTime" type="time" />
-            </div>
-          </div>
-
-          <div class="split-cards">
-            <!-- Left Side Card -->
-            <div class="side-card side-left">
-              <div class="side-card-title">
-                <span class="side-badge badge-left">L</span>
-                <span>Left Read-Out</span>
-              </div>
-              <div class="field">
-                <label for="rinser-left-flow">Left Flow <span class="unit">L/min</span></label>
-                <input id="rinser-left-flow" name="leftFlow" type="text" inputmode="decimal" placeholder="0.0" />
-              </div>
-              <div class="field">
-                <label for="rinser-left-pressure">Left Pressure <span class="unit">bar / kPa</span></label>
-                <input id="rinser-left-pressure" name="leftPressure" type="text" inputmode="decimal" placeholder="0.0" />
-              </div>
-            </div>
-
-            <!-- Right Side Card -->
-            <div class="side-card side-right">
-              <div class="side-card-title">
-                <span class="side-badge badge-right">R</span>
-                <span>Right Read-Out</span>
-              </div>
-              <div class="field">
-                <label for="rinser-right-flow">Right Flow <span class="unit">L/min</span></label>
-                <input id="rinser-right-flow" name="rightFlow" type="text" inputmode="decimal" placeholder="0.0" />
-              </div>
-              <div class="field">
-                <label for="rinser-right-pressure">Right Pressure <span class="unit">bar / kPa</span></label>
-                <input id="rinser-right-pressure" name="rightPressure" type="text" inputmode="decimal" placeholder="0.0" />
-              </div>
-            </div>
-          </div>
-
-          <div class="field full-width">
-            <label for="rinser-notes">Notes</label>
-            <input id="rinser-notes" name="notes" type="text" placeholder="Optional rinser check notes..." />
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn-primary btn-lg">
-              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              Save Air Rinser Entry
-            </button>
-          </div>
-        </form>
-
-        <div class="recent-strip" id="recent-rinser"></div>
       </section>
 
-      <!-- ==================== TAB 3: WARMER ==================== -->
-      <section id="tab-warmer" class="tab-panel" aria-label="Warmer Values">
-        <div class="panel-header">
-          <div>
-            <h1>Warmer Values</h1>
-            <p class="panel-sub">Water chemistry, temperature, and dew point check.</p>
-          </div>
-          <button type="button" class="btn-ghost-sm" data-clear-form="warmerForm">Clear</button>
-        </div>
-
-        <form id="warmerForm" class="entry-form" autocomplete="off">
-          <div class="meta-bar">
-            <div class="field compact">
-              <label for="warmer-batch">Zone / Line</label>
-              <input id="warmer-batch" name="batch" type="text" placeholder="e.g. Tunnel Warmer 1" />
-            </div>
-            <div class="field compact">
-              <label for="warmer-time">Time (optional)</label>
-              <input id="warmer-time" name="entryTime" type="time" />
-            </div>
-          </div>
-
-          <div class="field-grid">
-            <div class="field">
-              <label for="warmer-ph">pH <span class="unit">pH</span></label>
-              <input id="warmer-ph" name="ph" type="text" inputmode="decimal" placeholder="7.20" />
-            </div>
-
-            <div class="field">
-              <label for="warmer-chlorine">Free Chlorine <span class="unit">ppm</span></label>
-              <input id="warmer-chlorine" name="freeChlorine" type="text" inputmode="decimal" placeholder="1.50" />
-            </div>
-
-            <div class="field">
-              <label for="warmer-temp">Temperature <span class="unit">°C</span></label>
-              <input id="warmer-temp" name="temperature" type="text" inputmode="decimal" placeholder="38.5" />
-            </div>
-
-            <div class="field">
-              <label for="warmer-dewpoint">Dew Point <span class="unit">°C</span></label>
-              <input id="warmer-dewpoint" name="dewPoint" type="text" inputmode="decimal" placeholder="18.0" />
-            </div>
-          </div>
-
-          <div class="field full-width">
-            <label for="warmer-notes">Notes</label>
-            <input id="warmer-notes" name="notes" type="text" placeholder="Optional warmer notes (dosing, condensation)..." />
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn-primary btn-lg">
-              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              Save Warmer Entry
-            </button>
-          </div>
-        </form>
-
-        <div class="recent-strip" id="recent-warmer"></div>
-      </section>
-
-      <!-- ==================== TAB 4: 4-HOUR TIMER ==================== -->
+      <!-- ==================== TAB 2: 4-HOUR TIMER ==================== -->
       <section id="tab-timer" class="tab-panel" aria-label="4-Hour Timer">
         <div class="panel-header">
           <div>
             <h1>4-Hour Timer</h1>
-            <p class="panel-sub">Starts at 4 hours, or calculate from a custom start time.</p>
+            <p class="panel-sub">Starts at 4 hours, or calculate from a start time.</p>
           </div>
           <button id="timerSoundToggle" type="button" class="btn-ghost-sm" aria-pressed="true">Sound: ON</button>
         </div>
 
-        <!-- Circular Countdown Display -->
         <div class="timer-card">
           <div class="timer-ring-wrap">
             <svg class="timer-ring" viewBox="0 0 220 220">
@@ -324,14 +371,12 @@
           </div>
         </div>
 
-        <!-- Time Input Controls -->
         <div class="timer-config-card">
           <h2>Time Input</h2>
 
-          <!-- Start from Clock Time -->
           <div class="config-block">
             <label for="timerStartTimeInput" class="config-label">Start from Clock Time</label>
-            <p class="config-hint">Enter when your run/check started — the timer automatically sets the deadline 4 hours later.</p>
+            <p class="config-hint">Enter when your run or last check started — automatically sets the 4-hour deadline.</p>
             <div class="inline-row">
               <input id="timerStartTimeInput" type="time" class="time-input-lg" />
               <button id="timerSetNowBtn" type="button" class="btn-secondary">Now</button>
@@ -341,10 +386,9 @@
 
           <div class="divider"></div>
 
-          <!-- Custom Duration Input -->
           <div class="config-block">
             <label class="config-label">Timer Duration</label>
-            <p class="config-hint">Default is 4 hours 0 minutes. Adjust if you need a custom interval.</p>
+            <p class="config-hint">Default is 4 hours 0 minutes. Adjust if you need another interval.</p>
             <div class="duration-row">
               <div class="duration-box">
                 <input id="timerHoursInput" type="number" inputmode="numeric" min="0" max="24" value="4" />
@@ -360,24 +404,22 @@
 
           <div class="divider"></div>
 
-          <!-- Optional Label -->
           <div class="config-block">
             <label for="timerLabelInput" class="config-label">Timer Label (optional)</label>
-            <input id="timerLabelInput" type="text" placeholder="e.g. Next 4h QA / Warmer Check" />
+            <input id="timerLabelInput" type="text" placeholder="e.g. Next 4h CCP / Lab Check" />
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 5: LOGS / EXPORT ==================== -->
-      <section id="tab-logs" class="tab-panel" aria-label="Saved Logs and Export">
+      <!-- ==================== TAB 3: LOGS & EXPORT ==================== -->
+      <section id="tab-logs" class="tab-panel" aria-label="Saved Samples and Export">
         <div class="panel-header">
           <div>
-            <h1>Saved Logs</h1>
-            <p id="logsSummary" class="panel-sub">0 entries stored offline on this device.</p>
+            <h1>Sample Logs</h1>
+            <p id="logsSummary" class="panel-sub">0 samples stored offline on this device.</p>
           </div>
         </div>
 
-        <!-- Export / Backup Toolbar -->
         <div class="export-bar">
           <button id="exportCsvBtn" type="button" class="btn-accent btn-sm">
             <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -387,6 +429,7 @@
             </svg>
             Export CSV
           </button>
+          <button id="copySummaryBtn" type="button" class="btn-secondary btn-sm">Copy Shift Summary</button>
           <button id="exportJsonBtn" type="button" class="btn-secondary btn-sm">Backup JSON</button>
           <label class="btn-secondary btn-sm file-btn">
             Import
@@ -395,49 +438,33 @@
           <button id="clearAllLogsBtn" type="button" class="btn-danger-ghost btn-sm">Clear All</button>
         </div>
 
-        <!-- Filters -->
         <div class="filter-bar">
-          <div class="filter-chips" role="tablist" aria-label="Filter logs by category">
+          <div class="filter-chips" role="tablist" aria-label="Filter logs by sample type">
             <button type="button" class="chip active" data-filter="all">All</button>
-            <button type="button" class="chip" data-filter="lab">Lab</button>
-            <button type="button" class="chip" data-filter="rinser">Air Rinser</button>
-            <button type="button" class="chip" data-filter="warmer">Warmer</button>
+            <button type="button" class="chip" data-filter="energy">Energy</button>
+            <button type="button" class="chip" data-filter="alcohol">Alcohol</button>
+            <button type="button" class="chip" data-filter="ccp">CCP</button>
           </div>
-          <input id="logSearchInput" type="search" class="search-input" placeholder="Search batch, notes, date..." />
+          <input id="logSearchInput" type="search" class="search-input" placeholder="Search batch, notes, status, date..." />
         </div>
 
-        <!-- Logs List -->
         <div id="logsContainer" class="logs-list"></div>
       </section>
     </main>
 
-    <!-- Bottom Thumb Navigation Bar -->
+    <!-- 3-Tab Bottom Navigation Bar -->
     <nav class="bottom-nav" aria-label="Main sections">
-      <button type="button" class="nav-item active" data-tab="lab">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 3h6"></path>
-          <path d="M10 3v6.2L5.2 17.6A2.2 2.2 0 0 0 7.1 21h9.8a2.2 2.2 0 0 0 1.9-3.4L14 9.2V3"></path>
-          <path d="M7.5 15h9"></path>
+      <button type="button" class="nav-item active" data-tab="sample">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <line x1="12" y1="8" x2="12" y2="16"></line>
+          <line x1="8" y1="12" x2="16" y2="12"></line>
         </svg>
-        <span>Lab</span>
-      </button>
-
-      <button type="button" class="nav-item" data-tab="rinser">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"></path>
-        </svg>
-        <span>Rinser</span>
-      </button>
-
-      <button type="button" class="nav-item" data-tab="warmer">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
-        </svg>
-        <span>Warmer</span>
+        <span>New Sample</span>
       </button>
 
       <button type="button" class="nav-item" data-tab="timer">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="13" r="8"></circle>
           <path d="M12 9v4l2.5 1.5"></path>
           <path d="M9 2h6"></path>
@@ -447,7 +474,7 @@
 
       <button type="button" class="nav-item" data-tab="logs">
         <div class="nav-icon-wrap">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="8" y1="13" x2="16" y2="13"></line>

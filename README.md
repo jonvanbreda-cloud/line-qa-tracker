@@ -1,50 +1,40 @@
-# LineQA — Offline Phone Data Entry App
+# LineQA — Offline Phone Sample Tracker
 
-A fast, zero-dependency **Progressive Web App (PWA)** designed for phones on a beverage / packaging production floor. Works **100% offline** with local device storage, auto-saved form drafts, CSV/JSON export, and a persistent 4-hour timer with time input.
+A fast, zero-dependency **Progressive Web App (PWA)** designed for beverage production & QA lines. Works **100% offline** on Android and iPhone with local device storage, auto-saved drafts, CSV export, 1-tap Shift Summary copy, and a persistent 4-hour timer.
 
-## Included Sections
+## 3-Tab Layout
 
-1. **Lab / Product Data**: Density, CO₂, O₂, pH, Acidity, Brix, Alcohol, Specific Gravity, Refractive Index, Colour (+ Batch/Sample, optional Time, Notes).
-2. **Air Rinser**: Side-by-side **Left** (Left Flow, Left Pressure) and **Right** (Right Flow, Right Pressure) read-outs.
-3. **Warmer Values**: pH, Free Chlorine, Temperature, Dew Point.
-4. **4-Hour Timer with Time Input**:
-   - One-tap **Start 4h Timer**, Pause, Resume, Reset.
-   - **Start from Clock Time** input — enter the time your run/check started and it automatically computes the 4-hour deadline and remaining countdown (including overnight shift rollover).
-   - Editable **Hours / Minutes** duration (defaults to `4h 00m`).
-   - Always visible as a live countdown pill in the top header across all tabs, persists even if you close the app, and chimes/vibrates when due.
-5. **Logs & Export**: Filter by section, search, copy individual readings, export to Excel-ready **CSV**, or **Backup/Import JSON**.
+### 1. New Sample
+Tap **+ New Sample** (captures an automatic date & time stamp, remembers your last Batch/Product) and choose a sample type:
+- **Energy**: Density (`g/cm³`), CO₂ Concentration (`vol.`), O₂ (`ppm`), Brix (`°Bx`), pH, Total Acidity (`g/L`)
+- **Alcohol**: Density (`g/cm³`), CO₂ (`vol.`), O₂ (`ppm`), Specific Gravity (`SG`), Refractive Index (`nD`), Colour (`nm`), Alcohol Acidity (`g/L`)
+- **CCP (Critical Control Point)** — Air Rinser & Warmer together:
+  - **Air Rinser**: Left & Right Pressure (`bar`), Left & Right Flow Meter (`L/min`)
+  - **Warmer**: Temperature (`°C`), Dew Point (`°C`), pH, Free Chlorine (`ppm`)
+- Every sample includes a 1-tap **Pass / Monitor / Action** status pill, **Notes** box, and an optional **Start / Restart 4-hour timer when saving** toggle.
+
+### 2. 4h Timer
+- 4-hour countdown timer (`04:00:00`) always visible in the top header pill across all tabs.
+- **Start from Clock Time** input (auto-calculates remaining time & handles overnight shifts) plus adjustable Hours/Minutes.
+- Persists across phone lock/reloads, with chime, vibration, and overdue banner.
+
+### 3. Logs & Export
+- Filter by **All / Energy / Alcohol / CCP**, search by batch/notes/status/date, and **Edit / Copy / Delete** any sample.
+- **Export CSV** (Excel-ready), **Copy Shift Summary** (for Teams/WhatsApp/Email), and **Backup / Import JSON**.
 
 ---
 
-## Deploy to GitHub Pages
+## Deploying Updates to GitHub Pages
 
-This project is pre-configured for GitHub Pages (relative `./` paths, `.nojekyll`, PNG PWA icons, offline navigation fallback, and `.github/workflows/deploy-pages.yml`).
-
-### 1. Create a GitHub Repository
-1. Go to [github.com/new](https://github.com/new) and create a new repository (e.g. `line-qa-tracker`, Public or Private with Pages enabled).
-2. Leave it empty (do **not** add a README or `.gitignore`).
-
-### 2. Push This Folder to GitHub
-Run these commands inside this folder:
-
-```powershell
-git add .
-git commit -m "Initial LineQA offline app"
-git remote add origin https://github.com/<YOUR-USERNAME>/<YOUR-REPO>.git
-git push -u origin main
-```
-
-### 3. Enable GitHub Pages
-1. In your GitHub repo, open **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions** (recommended — uses `.github/workflows/deploy-pages.yml` automatically on every push to `main`).
-   - *(Alternatively, choose **Deploy from a branch**, select `main` and `/ (root)` — `.nojekyll` is already included so both methods work.)*
-3. Wait ~30–60 seconds for the **Actions** tab to turn green. Your live HTTPS URL will be:
-   ```text
-   https://<YOUR-USERNAME>.github.io/<YOUR-REPO>/
+1. Push your latest commit:
+   ```powershell
+   cd C:\Users\Jon\.gemini\antigravity\scratch\line-qa-tracker
+   git push -u origin main
    ```
-
-### 4. Install Offline on Your Phone
-1. Open your GitHub Pages URL once in your phone's browser.
-2. **iPhone (Safari)**: Tap **Share** → **Add to Home Screen** → **Add**.
-3. **Android (Chrome)**: Tap **Menu (`⋮`)** → **Install app** (or **Add to Home screen**).
-4. Open **LineQA** from your Home Screen — all files are cached locally via Service Worker so it works completely offline with zero signal.
+2. Open your repo **Settings → Pages**:
+   - Under **Build and deployment → Source**, pick **GitHub Actions** *(or **Deploy from a branch** → `main` / `/ (root)` — both work out of the box!)*.
+3. Open your live app URL:
+   ```text
+   https://jonvanbreda-cloud.github.io/line-qa-tracker/
+   ```
+4. On your phone, tap **Share → Add to Home Screen** (iOS Safari) or **Menu (`⋮`) → Install app** (Android Chrome).

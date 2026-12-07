@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lineqa-offline-v2';
+const CACHE_NAME = 'lineqa-offline-v3';
 const ASSETS = [
   './',
   './index.html',

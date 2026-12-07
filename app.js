@@ -1,70 +1,87 @@
 (() => {
   'use strict';
 
-  // ==================== CONSTANTS & SCHEMAS ====================
+  // ==================== STORAGE KEYS & SCHEMAS ====================
   const STORAGE_KEYS = {
-    ENTRIES: 'lineqa_entries_v1',
-    DRAFTS: 'lineqa_drafts_v1',
+    SAMPLES: 'lineqa_samples_v2',
+    DRAFT: 'lineqa_active_draft_v2',
+    LAST_BATCH: 'lineqa_last_batch_v2',
     TIMER: 'lineqa_timer_v1',
     THEME: 'lineqa_theme_v1'
   };
 
   const DEFAULT_DURATION_MS = 4 * 60 * 60 * 1000; // 4 hours
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 96; // 603.1857...
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 96;
 
-  const CATEGORIES = {
-    lab: {
-      label: 'Lab',
-      formId: 'labForm',
-      recentId: 'recent-lab',
+  const SAMPLE_TYPES = {
+    energy: {
+      label: 'Energy',
       fields: [
-        { key: 'density', label: 'Density', unit: 'g/cm³' },
-        { key: 'co2', label: 'CO₂', unit: 'g/L' },
-        { key: 'o2', label: 'O₂', unit: 'ppb' },
-        { key: 'ph', label: 'pH', unit: '' },
-        { key: 'acidity', label: 'Acidity', unit: 'g/L' },
-        { key: 'brix', label: 'Brix', unit: '°Bx' },
-        { key: 'alcohol', label: 'Alcohol', unit: '% ABV' },
-        { key: 'specificGravity', label: 'Specific Gravity', unit: 'SG' },
-        { key: 'refractiveIndex', label: 'Refractive Index', unit: 'nD' },
-        { key: 'colour', label: 'Colour', unit: '' }
+        { key: 'density', inputName: 'energy_density', label: 'Density', unit: 'g/cm³' },
+        { key: 'co2', inputName: 'energy_co2', label: 'CO₂ Conc.', unit: 'vol.' },
+        { key: 'o2', inputName: 'energy_o2', label: 'O₂', unit: 'ppm' },
+        { key: 'brix', inputName: 'energy_brix', label: 'Brix', unit: '°Bx' },
+        { key: 'ph', inputName: 'energy_ph', label: 'pH', unit: '' },
+        { key: 'totalAcidity', inputName: 'energy_totalAcidity', label: 'Total Acidity', unit: 'g/L' }
       ]
     },
-    rinser: {
-      label: 'Air Rinser',
-      formId: 'rinserForm',
-      recentId: 'recent-rinser',
+    alcohol: {
+      label: 'Alcohol',
       fields: [
-        { key: 'leftFlow', label: 'Left Flow', unit: 'L/min' },
-        { key: 'leftPressure', label: 'Left Pressure', unit: '' },
-        { key: 'rightFlow', label: 'Right Flow', unit: 'L/min' },
-        { key: 'rightPressure', label: 'Right Pressure', unit: '' }
+        { key: 'density', inputName: 'alcohol_density', label: 'Density', unit: 'g/cm³' },
+        { key: 'co2', inputName: 'alcohol_co2', label: 'CO₂', unit: 'vol.' },
+        { key: 'o2', inputName: 'alcohol_o2', label: 'O₂', unit: 'ppm' },
+        { key: 'sg', inputName: 'alcohol_sg', label: 'Specific Gravity', unit: 'SG' },
+        { key: 'refractiveIndex', inputName: 'alcohol_refractiveIndex', label: 'Refractive Index', unit: 'nD' },
+        { key: 'colour', inputName: 'alcohol_colour', label: 'Colour', unit: 'nm' },
+        { key: 'acidity', inputName: 'alcohol_acidity', label: 'Alcohol Acidity', unit: 'g/L' }
       ]
     },
-    warmer: {
-      label: 'Warmer',
-      formId: 'warmerForm',
-      recentId: 'recent-warmer',
+    ccp: {
+      label: 'CCP',
+      groups: [
+        {
+          title: 'Air Rinser',
+          keys: ['leftPressure', 'rightPressure', 'leftFlow', 'rightFlow']
+        },
+        {
+          title: 'Warmer',
+          keys: ['temperature', 'dewPoint', 'ph', 'freeChlorine']
+        }
+      ],
       fields: [
-        { key: 'ph', label: 'pH', unit: '' },
-        { key: 'freeChlorine', label: 'Free Chlorine', unit: 'ppm' },
-        { key: 'temperature', label: 'Temperature', unit: '°C' },
-        { key: 'dewPoint', label: 'Dew Point', unit: '°C' }
+        { key: 'leftPressure', inputName: 'ccp_leftPressure', label: 'Left Pressure', unit: 'bar' },
+        { key: 'rightPressure', inputName: 'ccp_rightPressure', label: 'Right Pressure', unit: 'bar' },
+        { key: 'leftFlow', inputName: 'ccp_leftFlow', label: 'Left Flow Meter', unit: 'L/min' },
+        { key: 'rightFlow', inputName: 'ccp_rightFlow', label: 'Right Flow Meter', unit: 'L/min' },
+        { key: 'temperature', inputName: 'ccp_temperature', label: 'Temperature', unit: '°C' },
+        { key: 'dewPoint', inputName: 'ccp_dewPoint', label: 'Dew Point', unit: '°C' },
+        { key: 'ph', inputName: 'ccp_ph', label: 'Warmer pH', unit: '' },
+        { key: 'freeChlorine', inputName: 'ccp_freeChlorine', label: 'Free Chlorine', unit: 'ppm' }
       ]
     }
   };
 
   // ==================== STATE ====================
-  let entries = loadJSON(STORAGE_KEYS.ENTRIES, []);
-  let drafts = loadJSON(STORAGE_KEYS.DRAFTS, {});
+  let samples = loadJSON(STORAGE_KEYS.SAMPLES, []);
   let activeFilter = 'all';
   let searchQuery = '';
-  let timerIntervalId = null;
   let toastTimeoutId = null;
+  let timerIntervalId = null;
+  let clockIntervalId = null;
   let audioCtx = null;
 
+  // Active editor session state
+  let editorState = {
+    open: false,
+    editingId: null,
+    timestamp: null,
+    type: null, // 'energy' | 'alcohol' | 'ccp'
+    qaStatus: 'Pass'
+  };
+
   let timerState = loadJSON(STORAGE_KEYS.TIMER, {
-    status: 'idle', // 'idle' | 'running' | 'paused' | 'overdue'
+    status: 'idle',
     durationMs: DEFAULT_DURATION_MS,
     remainingMs: DEFAULT_DURATION_MS,
     targetEpoch: null,
@@ -75,15 +92,14 @@
     alertFired: false
   });
 
-  // ==================== DOM HELPERS ====================
+  // ==================== HELPERS ====================
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
   function loadJSON(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
-      if (!raw) return fallback;
-      return JSON.parse(raw);
+      return raw ? JSON.parse(raw) : fallback;
     } catch {
       return fallback;
     }
@@ -93,7 +109,7 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      showToast('Storage full — export and clear old logs');
+      showToast('Device storage full — export and clear old logs');
     }
   }
 
@@ -102,9 +118,7 @@
     toast.textContent = message;
     toast.classList.add('show');
     clearTimeout(toastTimeoutId);
-    toastTimeoutId = setTimeout(() => {
-      toast.classList.remove('show');
-    }, 2400);
+    toastTimeoutId = setTimeout(() => toast.classList.remove('show'), 2500);
   }
 
   function pad2(n) {
@@ -123,13 +137,27 @@
     return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
   }
 
-  function formatDateShort(isoStr) {
+  function formatDateISO(isoStr) {
     const d = new Date(isoStr);
     if (Number.isNaN(d.getTime())) return isoStr;
-    const day = pad2(d.getDate());
-    const mon = pad2(d.getMonth() + 1);
-    const yr = d.getFullYear();
-    return `${yr}-${mon}-${day} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+
+  function formatStampPretty(isoStr) {
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return isoStr;
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${days[d.getDay()]} ${pad2(d.getDate())} ${months[d.getMonth()]} • ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+
+  function isSameLocalDay(isoA, dateB) {
+    const a = new Date(isoA);
+    return (
+      a.getFullYear() === dateB.getFullYear() &&
+      a.getMonth() === dateB.getMonth() &&
+      a.getDate() === dateB.getDate()
+    );
   }
 
   function escapeHtml(str) {
@@ -144,7 +172,7 @@
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
       return window.crypto.randomUUID();
     }
-    return `id-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    return `smp-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   }
 
   // ==================== THEME ====================
@@ -175,7 +203,7 @@
     }
   }
 
-  // ==================== OFFLINE STATUS & SERVICE WORKER ====================
+  // ==================== OFFLINE & SERVICE WORKER ====================
   function initOfflineSupport() {
     const updateStatus = () => {
       const pill = $('#offlineBadge');
@@ -194,12 +222,12 @@
 
     if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
       navigator.serviceWorker.register('./sw.js').catch(() => {
-        // Ignore if running in restricted context
+        // Ignore in restricted environments
       });
     }
   }
 
-  // ==================== NAVIGATION ====================
+  // ==================== 3-TAB NAVIGATION ====================
   function switchTab(tabName) {
     $$('.tab-panel').forEach((panel) => {
       panel.classList.toggle('active', panel.id === `tab-${tabName}`);
@@ -218,199 +246,425 @@
     $('#headerTimerPill').addEventListener('click', () => switchTab('timer'));
   }
 
-  // ==================== FORMS & AUTO-DRAFTING ====================
-  function initForms() {
-    Object.entries(CATEGORIES).forEach(([catKey, config]) => {
-      const form = document.getElementById(config.formId);
-      if (!form) return;
+  // ==================== TAB 1: NEW SAMPLE WORKFLOW ====================
+  function updateLiveClock() {
+    const now = new Date();
+    const el = $('#liveClockSub');
+    if (el) el.textContent = `${formatStampPretty(now.toISOString())} • Offline Ready`;
+  }
 
-      // Restore draft if present
-      const savedDraft = drafts[catKey];
-      if (savedDraft) {
-        Object.entries(savedDraft).forEach(([name, val]) => {
-          const input = form.elements.namedItem(name);
-          if (input && typeof val === 'string') {
-            input.value = val;
-          }
-        });
-      }
-
-      // Auto-save draft on input
-      form.addEventListener('input', () => {
-        const draftObj = {};
-        Array.from(form.elements).forEach((el) => {
-          if (el.name) draftObj[el.name] = el.value;
-        });
-        drafts[catKey] = draftObj;
-        saveJSON(STORAGE_KEYS.DRAFTS, drafts);
-      });
-
-      // Submit handler
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        handleFormSubmit(catKey, form);
-      });
+  function saveDraft() {
+    if (!editorState.open) {
+      localStorage.removeItem(STORAGE_KEYS.DRAFT);
+      return;
+    }
+    const form = $('#sampleForm');
+    const formValues = {};
+    Array.from(form.elements).forEach((el) => {
+      if (el.name) formValues[el.name] = el.value;
     });
-
-    // Clear form buttons
-    $$('[data-clear-form]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const formId = btn.dataset.clearForm;
-        const form = document.getElementById(formId);
-        if (!form) return;
-        form.reset();
-        const catKey = Object.keys(CATEGORIES).find((k) => CATEGORIES[k].formId === formId);
-        if (catKey) {
-          delete drafts[catKey];
-          saveJSON(STORAGE_KEYS.DRAFTS, drafts);
-        }
-        showToast('Form cleared');
-      });
+    saveJSON(STORAGE_KEYS.DRAFT, {
+      ...editorState,
+      formValues
     });
   }
 
-  function handleFormSubmit(catKey, form) {
-    const config = CATEGORIES[catKey];
+  function clearDraft() {
+    localStorage.removeItem(STORAGE_KEYS.DRAFT);
+  }
+
+  function setQaStatus(status) {
+    editorState.qaStatus = status || 'Pass';
+    $$('.qa-pill[data-qa-status]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.qaStatus === editorState.qaStatus);
+    });
+  }
+
+  function selectSampleType(typeKey) {
+    editorState.type = typeKey;
+    $$('.type-card[data-sample-type]').forEach((btn) => {
+      btn.classList.toggle('selected', btn.dataset.sampleType === typeKey);
+    });
+
+    const form = $('#sampleForm');
+    if (!typeKey) {
+      form.classList.add('hidden');
+      $$('.type-fields').forEach((el) => el.classList.add('hidden'));
+      return;
+    }
+
+    form.classList.remove('hidden');
+    $$('.type-fields').forEach((el) => {
+      el.classList.toggle('hidden', el.id !== `fields-${typeKey}`);
+    });
+    saveDraft();
+  }
+
+  function openNewSample() {
+    const form = $('#sampleForm');
+    form.reset();
+
+    editorState = {
+      open: true,
+      editingId: null,
+      timestamp: new Date().toISOString(),
+      type: null,
+      qaStatus: 'Pass'
+    };
+
+    // Remember last Batch / Product name so user doesn't retype all shift
+    const lastBatch = localStorage.getItem(STORAGE_KEYS.LAST_BATCH) || '';
+    const batchInput = $('#meta-batch');
+    if (batchInput) batchInput.value = lastBatch;
+
+    $('#restartTimerOnSave').checked = false;
+    $('#editingNotice').classList.add('hidden');
+    $('#saveSampleBtnText').textContent = 'Save Sample';
+    $('#sampleStampText').textContent = formatStampPretty(editorState.timestamp);
+
+    setQaStatus('Pass');
+    selectSampleType(null);
+
+    $('#sampleHomeView').classList.add('hidden');
+    $('#sampleEditorView').classList.remove('hidden');
+    saveDraft();
+    $('.app-main').scrollTop = 0;
+  }
+
+  function openEditSample(sample) {
+    const form = $('#sampleForm');
+    form.reset();
+
+    editorState = {
+      open: true,
+      editingId: sample.id,
+      timestamp: sample.timestamp,
+      type: sample.type,
+      qaStatus: sample.qaStatus || 'Pass'
+    };
+
+    $('#meta-batch').value = sample.batch || '';
+    $('#sample-notes').value = sample.notes || '';
+    $('#restartTimerOnSave').checked = false;
+
+    const schema = SAMPLE_TYPES[sample.type];
+    if (schema) {
+      schema.fields.forEach((f) => {
+        const input = form.elements.namedItem(f.inputName);
+        if (input && sample.values && sample.values[f.key] !== undefined) {
+          input.value = sample.values[f.key];
+        }
+      });
+    }
+
+    $('#editingNotice').classList.remove('hidden');
+    $('#saveSampleBtnText').textContent = 'Update Sample';
+    $('#sampleStampText').textContent = formatStampPretty(editorState.timestamp);
+    setQaStatus(editorState.qaStatus);
+    selectSampleType(sample.type);
+
+    $('#sampleHomeView').classList.add('hidden');
+    $('#sampleEditorView').classList.remove('hidden');
+    switchTab('sample');
+    saveDraft();
+  }
+
+  function closeSampleEditor() {
+    editorState.open = false;
+    editorState.editingId = null;
+    clearDraft();
+    $('#sampleEditorView').classList.add('hidden');
+    $('#sampleHomeView').classList.remove('hidden');
+    renderAllViews();
+  }
+
+  function restoreDraftIfPresent() {
+    const draft = loadJSON(STORAGE_KEYS.DRAFT, null);
+    if (!draft || !draft.open) return;
+
+    const form = $('#sampleForm');
+    form.reset();
+    editorState = {
+      open: true,
+      editingId: draft.editingId || null,
+      timestamp: draft.timestamp || new Date().toISOString(),
+      type: draft.type || null,
+      qaStatus: draft.qaStatus || 'Pass'
+    };
+
+    if (draft.formValues) {
+      Object.entries(draft.formValues).forEach(([name, val]) => {
+        const input = form.elements.namedItem(name);
+        if (input && typeof val === 'string') input.value = val;
+      });
+    }
+
+    $('#editingNotice').classList.toggle('hidden', !editorState.editingId);
+    $('#saveSampleBtnText').textContent = editorState.editingId ? 'Update Sample' : 'Save Sample';
+    $('#sampleStampText').textContent = formatStampPretty(editorState.timestamp);
+    setQaStatus(editorState.qaStatus);
+    selectSampleType(editorState.type);
+
+    $('#sampleHomeView').classList.add('hidden');
+    $('#sampleEditorView').classList.remove('hidden');
+  }
+
+  function handleSampleSubmit(e) {
+    e.preventDefault();
+    if (!editorState.type || !SAMPLE_TYPES[editorState.type]) {
+      showToast('Select Energy, Alcohol, or CCP first');
+      return;
+    }
+
+    const form = $('#sampleForm');
+    const schema = SAMPLE_TYPES[editorState.type];
     const values = {};
     let filledCount = 0;
 
-    config.fields.forEach((field) => {
-      const input = form.elements.namedItem(field.key);
+    schema.fields.forEach((f) => {
+      const input = form.elements.namedItem(f.inputName);
       const val = input ? input.value.trim() : '';
       if (val !== '') {
-        values[field.key] = val;
+        values[f.key] = val;
         filledCount += 1;
       }
     });
 
-    const batch = (form.elements.namedItem('batch')?.value || '').trim();
-    const notes = (form.elements.namedItem('notes')?.value || '').trim();
-    const entryTime = (form.elements.namedItem('entryTime')?.value || '').trim();
+    const batch = ($('#meta-batch').value || '').trim();
+    const notes = ($('#sample-notes').value || '').trim();
 
     if (filledCount === 0 && !notes) {
-      showToast('Enter at least one value before saving');
+      showToast('Enter at least one reading or a note');
       return;
     }
 
-    const now = new Date();
-    let recordedDate = now;
-    if (entryTime) {
-      const [hh, mm] = entryTime.split(':').map(Number);
-      if (!Number.isNaN(hh) && !Number.isNaN(mm)) {
-        recordedDate = new Date(now);
-        recordedDate.setHours(hh, mm, 0, 0);
-      }
-    }
+    // Remember batch/product name for next sample (or clear if emptied)
+    localStorage.setItem(STORAGE_KEYS.LAST_BATCH, batch);
 
-    const entry = {
-      id: generateId(),
-      category: catKey,
-      timestamp: recordedDate.toISOString(),
+    const record = {
+      id: editorState.editingId || generateId(),
+      type: editorState.type,
+      timestamp: editorState.timestamp || new Date().toISOString(),
       batch,
+      qaStatus: editorState.qaStatus || 'Pass',
       notes,
       values
     };
 
-    entries.unshift(entry);
-    saveJSON(STORAGE_KEYS.ENTRIES, entries);
+    if (editorState.editingId) {
+      const idx = samples.findIndex((s) => s.id === editorState.editingId);
+      if (idx >= 0) {
+        samples[idx] = record;
+      } else {
+        samples.unshift(record);
+      }
+    } else {
+      samples.unshift(record);
+    }
 
-    // Clear measurement inputs & notes & time, keep Batch/Line for fast repeat entries
-    config.fields.forEach((field) => {
-      const input = form.elements.namedItem(field.key);
-      if (input) input.value = '';
-    });
-    const notesEl = form.elements.namedItem('notes');
-    if (notesEl) notesEl.value = '';
-    const timeEl = form.elements.namedItem('entryTime');
-    if (timeEl) timeEl.value = '';
+    samples.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    saveJSON(STORAGE_KEYS.SAMPLES, samples);
 
-    // Update draft keeping batch only
-    drafts[catKey] = batch ? { batch } : {};
-    saveJSON(STORAGE_KEYS.DRAFTS, drafts);
+    const shouldRestartTimer = $('#restartTimerOnSave').checked;
+    const wasEdit = Boolean(editorState.editingId);
+    closeSampleEditor();
 
-    renderAllLogs();
-    showToast(`${config.label} saved (${filledCount} field${filledCount === 1 ? '' : 's'})`);
+    if (shouldRestartTimer) {
+      startTimerFromNow(true);
+      showToast(`${schema.label} saved & 4h timer started`);
+    } else {
+      showToast(wasEdit ? `${schema.label} sample updated` : `${schema.label} sample saved (${filledCount} field${filledCount === 1 ? '' : 's'})`);
+    }
   }
 
-  // ==================== LOG RENDERING & ACTIONS ====================
-  function renderEntryCard(entry, compact = false) {
-    const config = CATEGORIES[entry.category];
-    if (!config) return '';
+  function initSampleWorkflow() {
+    updateLiveClock();
+    clearInterval(clockIntervalId);
+    clockIntervalId = setInterval(updateLiveClock, 15000);
 
-    const metricsHtml = config.fields
-      .filter((f) => entry.values && entry.values[f.key] !== undefined && entry.values[f.key] !== '')
-      .map((f) => {
-        const val = escapeHtml(entry.values[f.key]);
-        const unitStr = f.unit ? ` ${f.unit}` : '';
-        return `
-          <div class="metric-item">
-            <span class="metric-key">${escapeHtml(f.label)}</span>
-            <span class="metric-val">${val}${escapeHtml(unitStr)}</span>
-          </div>
-        `;
-      })
-      .join('');
+    $('#newSampleBtn').addEventListener('click', openNewSample);
 
-    const batchHtml = entry.batch ? `<span class="log-batch">${escapeHtml(entry.batch)}</span>` : '';
-    const notesHtml = entry.notes ? `<div class="log-notes">${escapeHtml(entry.notes)}</div>` : '';
-    const actionsHtml = compact
-      ? ''
-      : `
+    $('#cancelSampleBtn').addEventListener('click', () => {
+      closeSampleEditor();
+    });
+
+    $('#restampNowBtn').addEventListener('click', () => {
+      editorState.timestamp = new Date().toISOString();
+      $('#sampleStampText').textContent = formatStampPretty(editorState.timestamp);
+      saveDraft();
+      showToast('Date & time updated to now');
+    });
+
+    $$('.type-card[data-sample-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectSampleType(btn.dataset.sampleType);
+      });
+    });
+
+    $$('.qa-pill[data-qa-status]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setQaStatus(btn.dataset.qaStatus);
+        saveDraft();
+      });
+    });
+
+    $('#clearFieldsBtn').addEventListener('click', () => {
+      if (!editorState.type) return;
+      const form = $('#sampleForm');
+      SAMPLE_TYPES[editorState.type].fields.forEach((f) => {
+        const input = form.elements.namedItem(f.inputName);
+        if (input) input.value = '';
+      });
+      $('#sample-notes').value = '';
+      setQaStatus('Pass');
+      saveDraft();
+      showToast('Fields cleared');
+    });
+
+    $('#sampleForm').addEventListener('input', saveDraft);
+    $('#sampleForm').addEventListener('submit', handleSampleSubmit);
+
+    restoreDraftIfPresent();
+  }
+
+  // ==================== HOME STATS & LOG CARDS ====================
+  function renderMetricsBlock(sample) {
+    const schema = SAMPLE_TYPES[sample.type];
+    if (!schema) return '';
+
+    const fieldMap = Object.fromEntries(schema.fields.map((f) => [f.key, f]));
+
+    if (sample.type === 'ccp' && schema.groups) {
+      return schema.groups
+        .map((group) => {
+          const items = group.keys
+            .map((k) => fieldMap[k])
+            .filter((f) => f && sample.values && sample.values[f.key] !== undefined && sample.values[f.key] !== '');
+          if (items.length === 0) return '';
+          return `
+            <div class="log-subhead">${escapeHtml(group.title)}</div>
+            <div class="log-metrics">
+              ${items
+                .map((f) => {
+                  const val = escapeHtml(sample.values[f.key]);
+                  const unitStr = f.unit ? ` ${f.unit}` : '';
+                  return `
+                    <div class="metric-item">
+                      <span class="metric-key">${escapeHtml(f.label)}</span>
+                      <span class="metric-val">${val}${escapeHtml(unitStr)}</span>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    const items = schema.fields.filter(
+      (f) => sample.values && sample.values[f.key] !== undefined && sample.values[f.key] !== ''
+    );
+    if (items.length === 0) return '';
+
+    return `
+      <div class="log-metrics">
+        ${items
+          .map((f) => {
+            const val = escapeHtml(sample.values[f.key]);
+            const unitStr = f.unit ? ` ${f.unit}` : '';
+            return `
+              <div class="metric-item">
+                <span class="metric-key">${escapeHtml(f.label)}</span>
+                <span class="metric-val">${val}${escapeHtml(unitStr)}</span>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  function renderSampleCard(sample, showActions = true) {
+    const schema = SAMPLE_TYPES[sample.type];
+    if (!schema) return '';
+
+    const status = sample.qaStatus || 'Pass';
+    const batchHtml = sample.batch ? `<span class="log-batch">${escapeHtml(sample.batch)}</span>` : '';
+    const notesHtml = sample.notes ? `<div class="log-notes">${escapeHtml(sample.notes)}</div>` : '';
+    const actionsHtml = showActions
+      ? `
         <div class="log-actions">
-          <button type="button" class="mini-btn" data-copy-id="${entry.id}">Copy</button>
-          <button type="button" class="mini-btn danger" data-delete-id="${entry.id}">Del</button>
+          <button type="button" class="mini-btn" data-edit-id="${sample.id}">Edit</button>
+          <button type="button" class="mini-btn" data-copy-id="${sample.id}">Copy</button>
+          <button type="button" class="mini-btn danger" data-delete-id="${sample.id}">Del</button>
         </div>
-      `;
+      `
+      : '';
 
     return `
       <article class="log-card">
         <div class="log-card-top">
           <div>
             <div class="log-title-group">
-              <span class="cat-tag cat-${entry.category}">${escapeHtml(config.label)}</span>
+              <span class="cat-tag cat-${sample.type}">${escapeHtml(schema.label)}</span>
+              <span class="qa-tag qa-${escapeHtml(status)}">${escapeHtml(status)}</span>
               ${batchHtml}
             </div>
-            <div class="log-time">${escapeHtml(formatDateShort(entry.timestamp))}</div>
+            <div class="log-time">${escapeHtml(formatDateISO(sample.timestamp))}</div>
           </div>
           ${actionsHtml}
         </div>
-        ${metricsHtml ? `<div class="log-metrics">${metricsHtml}</div>` : ''}
+        ${renderMetricsBlock(sample)}
         ${notesHtml}
       </article>
     `;
   }
 
-  function renderRecentStrips() {
-    Object.entries(CATEGORIES).forEach(([catKey, config]) => {
-      const container = document.getElementById(config.recentId);
-      if (!container) return;
-      const recent = entries.filter((e) => e.category === catKey).slice(0, 2);
-      if (recent.length === 0) {
-        container.innerHTML = '';
-        return;
-      }
-      container.innerHTML = `
-        <p class="recent-heading">Latest ${escapeHtml(config.label)} Readings</p>
-        <div class="logs-list">
-          ${recent.map((e) => renderEntryCard(e, true)).join('')}
+  function renderHomeOverview() {
+    const today = new Date();
+    const todaySamples = samples.filter((s) => isSameLocalDay(s.timestamp, today));
+    const energyCount = todaySamples.filter((s) => s.type === 'energy').length;
+    const alcoholCount = todaySamples.filter((s) => s.type === 'alcohol').length;
+    const ccpCount = todaySamples.filter((s) => s.type === 'ccp').length;
+
+    $('#todayCountBadge').textContent = `${todaySamples.length} today`;
+    $('#statEnergyToday').textContent = String(energyCount);
+    $('#statAlcoholToday').textContent = String(alcoholCount);
+    $('#statCcpToday').textContent = String(ccpCount);
+
+    const recentWrap = $('#homeRecentWrap');
+    const latest = samples.slice(0, 2);
+    if (latest.length === 0) {
+      recentWrap.innerHTML = `
+        <div class="empty-state">
+          Tap <strong>+ New Sample</strong> above to record an Energy, Alcohol, or CCP check. Everything saves offline on your phone.
         </div>
       `;
-    });
+    } else {
+      recentWrap.innerHTML = `
+        <p class="recent-heading">Latest Saved Samples</p>
+        <div class="logs-list">
+          ${latest.map((s) => renderSampleCard(s, false)).join('')}
+        </div>
+      `;
+    }
   }
 
-  function getFilteredEntries() {
+  function getFilteredSamples() {
     const q = searchQuery.trim().toLowerCase();
-    return entries.filter((entry) => {
-      if (activeFilter !== 'all' && entry.category !== activeFilter) return false;
+    return samples.filter((sample) => {
+      if (activeFilter !== 'all' && sample.type !== activeFilter) return false;
       if (!q) return true;
-      const dateStr = formatDateShort(entry.timestamp).toLowerCase();
-      const catLabel = (CATEGORIES[entry.category]?.label || '').toLowerCase();
-      const valsStr = Object.values(entry.values || {}).join(' ').toLowerCase();
+      const dateStr = formatDateISO(sample.timestamp).toLowerCase();
+      const typeLabel = (SAMPLE_TYPES[sample.type]?.label || '').toLowerCase();
+      const valsStr = Object.values(sample.values || {}).join(' ').toLowerCase();
       return (
         dateStr.includes(q) ||
-        catLabel.includes(q) ||
-        (entry.batch || '').toLowerCase().includes(q) ||
-        (entry.notes || '').toLowerCase().includes(q) ||
+        typeLabel.includes(q) ||
+        (sample.batch || '').toLowerCase().includes(q) ||
+        (sample.qaStatus || '').toLowerCase().includes(q) ||
+        (sample.notes || '').toLowerCase().includes(q) ||
         valsStr.includes(q)
       );
     });
@@ -421,117 +675,69 @@
     const summary = $('#logsSummary');
     const badge = $('#logsBadge');
 
-    summary.textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} stored offline on this device.`;
+    summary.textContent = `${samples.length} ${samples.length === 1 ? 'sample' : 'samples'} stored offline on this device.`;
 
-    if (entries.length > 0) {
-      badge.textContent = entries.length > 99 ? '99+' : String(entries.length);
+    if (samples.length > 0) {
+      badge.textContent = samples.length > 99 ? '99+' : String(samples.length);
       badge.classList.remove('hidden');
     } else {
       badge.classList.add('hidden');
     }
 
-    const filtered = getFilteredEntries();
+    const filtered = getFilteredSamples();
     if (filtered.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
-          ${entries.length === 0 ? 'No readings saved yet. Enter values in Lab, Air Rinser, or Warmer.' : 'No logs match your current filter.'}
+          ${samples.length === 0 ? 'No samples recorded yet.' : 'No samples match your current filter.'}
         </div>
       `;
       return;
     }
 
-    container.innerHTML = filtered.map((e) => renderEntryCard(e, false)).join('');
+    container.innerHTML = filtered.map((s) => renderSampleCard(s, true)).join('');
   }
 
-  function renderAllLogs() {
-    renderRecentStrips();
+  function renderAllViews() {
+    renderHomeOverview();
     renderLogsList();
   }
 
-  function formatEntryPlainText(entry) {
-    const config = CATEGORIES[entry.category];
-    const header = `[${config.label}] ${formatDateShort(entry.timestamp)}${entry.batch ? ` — ${entry.batch}` : ''}`;
-    const lines = config.fields
-      .filter((f) => entry.values && entry.values[f.key] !== undefined && entry.values[f.key] !== '')
-      .map((f) => `  ${f.label}: ${entry.values[f.key]}${f.unit ? ' ' + f.unit : ''}`);
-    if (entry.notes) lines.push(`  Notes: ${entry.notes}`);
+  // ==================== EXPORT, COPY SUMMARY & BACKUP ====================
+  function formatSamplePlainText(sample) {
+    const schema = SAMPLE_TYPES[sample.type];
+    const header = `[${schema.label} • ${sample.qaStatus || 'Pass'}] ${formatDateISO(sample.timestamp)}${sample.batch ? ` — ${sample.batch}` : ''}`;
+    const lines = schema.fields
+      .filter((f) => sample.values && sample.values[f.key] !== undefined && sample.values[f.key] !== '')
+      .map((f) => `  ${f.label}: ${sample.values[f.key]}${f.unit ? ' ' + f.unit : ''}`);
+    if (sample.notes) lines.push(`  Notes: ${sample.notes}`);
     return [header, ...lines].join('\n');
   }
 
-  function initLogsControls() {
-    // Filter chips
-    $$('.chip[data-filter]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        activeFilter = chip.dataset.filter;
-        $$('.chip[data-filter]').forEach((c) => c.classList.toggle('active', c === chip));
-        renderLogsList();
-      });
-    });
-
-    // Search
-    $('#logSearchInput').addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      renderLogsList();
-    });
-
-    // Copy & Delete delegation
-    $('#logsContainer').addEventListener('click', async (e) => {
-      const delBtn = e.target.closest('[data-delete-id]');
-      if (delBtn) {
-        const id = delBtn.dataset.deleteId;
-        if (confirm('Delete this entry?')) {
-          entries = entries.filter((item) => item.id !== id);
-          saveJSON(STORAGE_KEYS.ENTRIES, entries);
-          renderAllLogs();
-          showToast('Entry deleted');
-        }
-        return;
+  async function copyText(text, successMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+    } catch {
+      // Fallback for older mobile webviews
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch {
+        showToast('Clipboard not available on this browser');
       }
-
-      const copyBtn = e.target.closest('[data-copy-id]');
-      if (copyBtn) {
-        const id = copyBtn.dataset.copyId;
-        const entry = entries.find((item) => item.id === id);
-        if (!entry) return;
-        const text = formatEntryPlainText(entry);
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast('Copied reading to clipboard');
-        } catch {
-          showToast('Copy not available on this browser');
-        }
-      }
-    });
-
-    // Export CSV
-    $('#exportCsvBtn').addEventListener('click', exportCSV);
-
-    // Backup JSON
-    $('#exportJsonBtn').addEventListener('click', exportJSON);
-
-    // Import JSON
-    $('#importJsonInput').addEventListener('change', importJSON);
-
-    // Clear all
-    $('#clearAllLogsBtn').addEventListener('click', () => {
-      if (entries.length === 0) {
-        showToast('No logs to clear');
-        return;
-      }
-      if (confirm(`Delete all ${entries.length} saved logs from this device?`)) {
-        entries = [];
-        saveJSON(STORAGE_KEYS.ENTRIES, entries);
-        renderAllLogs();
-        showToast('All logs cleared');
-      }
-    });
+      ta.remove();
+    }
   }
 
   function csvEscape(val) {
     const s = val === undefined || val === null ? '' : String(val);
-    if (/[",\n\r]/.test(s)) {
-      return `"${s.replace(/"/g, '""')}"`;
-    }
+    if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
     return s;
   }
 
@@ -547,64 +753,80 @@
   }
 
   function exportCSV() {
-    const list = getFilteredEntries();
+    const list = getFilteredSamples();
     if (list.length === 0) {
-      showToast('No entries to export');
+      showToast('No samples to export');
       return;
     }
 
     const columns = [
-      { header: 'Date', get: (e) => formatDateShort(e.timestamp).split(' ')[0] },
-      { header: 'Time', get: (e) => formatDateShort(e.timestamp).split(' ')[1] || '' },
-      { header: 'Section', get: (e) => CATEGORIES[e.category]?.label || e.category },
-      { header: 'Batch / Line', get: (e) => e.batch || '' },
-      // Lab
-      { header: 'Density (g/cm3)', get: (e) => e.category === 'lab' ? e.values.density : '' },
-      { header: 'CO2 (g/L)', get: (e) => e.category === 'lab' ? e.values.co2 : '' },
-      { header: 'O2 (ppb)', get: (e) => e.category === 'lab' ? e.values.o2 : '' },
-      { header: 'Lab pH', get: (e) => e.category === 'lab' ? e.values.ph : '' },
-      { header: 'Acidity (g/L)', get: (e) => e.category === 'lab' ? e.values.acidity : '' },
-      { header: 'Brix', get: (e) => e.category === 'lab' ? e.values.brix : '' },
-      { header: 'Alcohol (% ABV)', get: (e) => e.category === 'lab' ? e.values.alcohol : '' },
-      { header: 'Specific Gravity', get: (e) => e.category === 'lab' ? e.values.specificGravity : '' },
-      { header: 'Refractive Index', get: (e) => e.category === 'lab' ? e.values.refractiveIndex : '' },
-      { header: 'Colour', get: (e) => e.category === 'lab' ? e.values.colour : '' },
-      // Air Rinser
-      { header: 'Left Flow', get: (e) => e.category === 'rinser' ? e.values.leftFlow : '' },
-      { header: 'Left Pressure', get: (e) => e.category === 'rinser' ? e.values.leftPressure : '' },
-      { header: 'Right Flow', get: (e) => e.category === 'rinser' ? e.values.rightFlow : '' },
-      { header: 'Right Pressure', get: (e) => e.category === 'rinser' ? e.values.rightPressure : '' },
-      // Warmer
-      { header: 'Warmer pH', get: (e) => e.category === 'warmer' ? e.values.ph : '' },
-      { header: 'Free Chlorine (ppm)', get: (e) => e.category === 'warmer' ? e.values.freeChlorine : '' },
-      { header: 'Temperature (C)', get: (e) => e.category === 'warmer' ? e.values.temperature : '' },
-      { header: 'Dew Point (C)', get: (e) => e.category === 'warmer' ? e.values.dewPoint : '' },
+      { header: 'Date', get: (s) => formatDateISO(s.timestamp).split(' ')[0] },
+      { header: 'Time', get: (s) => formatDateISO(s.timestamp).split(' ')[1] || '' },
+      { header: 'Type', get: (s) => SAMPLE_TYPES[s.type]?.label || s.type },
+      { header: 'Status', get: (s) => s.qaStatus || 'Pass' },
+      { header: 'Batch / Product', get: (s) => s.batch || '' },
+      // Energy & Alcohol shared lab metrics
+      { header: 'Density (g/cm3)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? s.values.density : '' },
+      { header: 'CO2 (vol.)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? s.values.co2 : '' },
+      { header: 'O2 (ppm)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? s.values.o2 : '' },
+      // Energy specific
+      { header: 'Brix', get: (s) => s.type === 'energy' ? s.values.brix : '' },
+      { header: 'Energy pH', get: (s) => s.type === 'energy' ? s.values.ph : '' },
+      { header: 'Total Acidity (g/L)', get: (s) => s.type === 'energy' ? s.values.totalAcidity : '' },
+      // Alcohol specific
+      { header: 'Specific Gravity (SG)', get: (s) => s.type === 'alcohol' ? s.values.sg : '' },
+      { header: 'Refractive Index (nD)', get: (s) => s.type === 'alcohol' ? s.values.refractiveIndex : '' },
+      { header: 'Colour (nm)', get: (s) => s.type === 'alcohol' ? s.values.colour : '' },
+      { header: 'Alcohol Acidity (g/L)', get: (s) => s.type === 'alcohol' ? s.values.acidity : '' },
+      // CCP - Air Rinser
+      { header: 'Rinser Left Pressure (bar)', get: (s) => s.type === 'ccp' ? s.values.leftPressure : '' },
+      { header: 'Rinser Right Pressure (bar)', get: (s) => s.type === 'ccp' ? s.values.rightPressure : '' },
+      { header: 'Rinser Left Flow (L/min)', get: (s) => s.type === 'ccp' ? s.values.leftFlow : '' },
+      { header: 'Rinser Right Flow (L/min)', get: (s) => s.type === 'ccp' ? s.values.rightFlow : '' },
+      // CCP - Warmer
+      { header: 'Warmer Temp (C)', get: (s) => s.type === 'ccp' ? s.values.temperature : '' },
+      { header: 'Warmer Dew Point (C)', get: (s) => s.type === 'ccp' ? s.values.dewPoint : '' },
+      { header: 'Warmer pH', get: (s) => s.type === 'ccp' ? s.values.ph : '' },
+      { header: 'Warmer Free Chlorine (ppm)', get: (s) => s.type === 'ccp' ? s.values.freeChlorine : '' },
       // Notes
-      { header: 'Notes', get: (e) => e.notes || '' }
+      { header: 'Notes', get: (s) => s.notes || '' }
     ];
 
     const rows = [
       columns.map((c) => csvEscape(c.header)).join(','),
-      ...list.map((entry) => columns.map((c) => csvEscape(c.get(entry))).join(','))
+      ...list.map((sample) => columns.map((c) => csvEscape(c.get(sample))).join(','))
     ];
 
     const stamp = new Date().toISOString().slice(0, 10);
     const csvContent = '\uFEFF' + rows.join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     triggerDownload(blob, `LineQA-${activeFilter}-${stamp}.csv`);
-    showToast(`Exported ${list.length} rows to CSV`);
+    showToast(`Exported ${list.length} row${list.length === 1 ? '' : 's'} to CSV`);
+  }
+
+  function copyShiftSummary() {
+    const list = getFilteredSamples();
+    if (list.length === 0) {
+      showToast('No samples to copy');
+      return;
+    }
+    const label = activeFilter === 'all' ? 'All Samples' : SAMPLE_TYPES[activeFilter].label;
+    const header = `LineQA Shift Summary (${label} • ${list.length} sample${list.length === 1 ? '' : 's'})\nGenerated: ${formatDateISO(new Date().toISOString())}\n${'─'.repeat(34)}`;
+    const body = list.map(formatSamplePlainText).join('\n\n');
+    copyText(`${header}\n\n${body}`, `Copied ${list.length} sample${list.length === 1 ? '' : 's'} to clipboard`);
   }
 
   function exportJSON() {
-    if (entries.length === 0) {
-      showToast('No entries to back up');
+    if (samples.length === 0) {
+      showToast('No samples to back up');
       return;
     }
     const stamp = new Date().toISOString().slice(0, 10);
     const payload = {
       app: 'LineQA',
+      version: 2,
       exportedAt: new Date().toISOString(),
-      entries
+      samples
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     triggerDownload(blob, `LineQA-backup-${stamp}.json`);
@@ -618,20 +840,20 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
+        const incoming = Array.isArray(parsed) ? parsed : parsed.samples;
         if (!Array.isArray(incoming)) throw new Error('Invalid format');
-        const existingIds = new Set(entries.map((x) => x.id));
+        const existingIds = new Set(samples.map((x) => x.id));
         let added = 0;
         incoming.forEach((item) => {
-          if (item && item.category && CATEGORIES[item.category] && !existingIds.has(item.id)) {
-            entries.push(item);
+          if (item && item.type && SAMPLE_TYPES[item.type] && !existingIds.has(item.id)) {
+            samples.push(item);
             added += 1;
           }
         });
-        entries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-        saveJSON(STORAGE_KEYS.ENTRIES, entries);
-        renderAllLogs();
-        showToast(`Imported ${added} new entr${added === 1 ? 'y' : 'ies'}`);
+        samples.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        saveJSON(STORAGE_KEYS.SAMPLES, samples);
+        renderAllViews();
+        showToast(`Imported ${added} new sample${added === 1 ? '' : 's'}`);
       } catch {
         showToast('Could not read backup file');
       }
@@ -640,13 +862,70 @@
     reader.readAsText(file);
   }
 
-  // ==================== 4-HOUR TIMER WITH TIME INPUT ====================
+  function initLogsControls() {
+    $$('.chip[data-filter]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeFilter = chip.dataset.filter;
+        $$('.chip[data-filter]').forEach((c) => c.classList.toggle('active', c === chip));
+        renderLogsList();
+      });
+    });
+
+    $('#logSearchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderLogsList();
+    });
+
+    $('#logsContainer').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-id]');
+      if (editBtn) {
+        const sample = samples.find((s) => s.id === editBtn.dataset.editId);
+        if (sample) openEditSample(sample);
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-copy-id]');
+      if (copyBtn) {
+        const sample = samples.find((s) => s.id === copyBtn.dataset.copyId);
+        if (sample) copyText(formatSamplePlainText(sample), 'Sample copied to clipboard');
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-id]');
+      if (delBtn) {
+        if (confirm('Delete this sample?')) {
+          samples = samples.filter((s) => s.id !== delBtn.dataset.deleteId);
+          saveJSON(STORAGE_KEYS.SAMPLES, samples);
+          renderAllViews();
+          showToast('Sample deleted');
+        }
+      }
+    });
+
+    $('#exportCsvBtn').addEventListener('click', exportCSV);
+    $('#copySummaryBtn').addEventListener('click', copyShiftSummary);
+    $('#exportJsonBtn').addEventListener('click', exportJSON);
+    $('#importJsonInput').addEventListener('change', importJSON);
+
+    $('#clearAllLogsBtn').addEventListener('click', () => {
+      if (samples.length === 0) {
+        showToast('No logs to clear');
+        return;
+      }
+      if (confirm(`Delete all ${samples.length} saved samples from this device?`)) {
+        samples = [];
+        saveJSON(STORAGE_KEYS.SAMPLES, samples);
+        renderAllViews();
+        showToast('All logs cleared');
+      }
+    });
+  }
+
+  // ==================== TAB 2: 4-HOUR TIMER WITH TIME INPUT ====================
   function playAlertTone() {
     if (!timerState.soundEnabled) return;
     try {
-      if (navigator.vibrate) {
-        navigator.vibrate([250, 120, 250, 120, 400]);
-      }
+      if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]);
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       if (!audioCtx) audioCtx = new AudioContextClass();
@@ -680,17 +959,15 @@
 
   function syncDurationInputsFromState() {
     const totalMins = Math.round((timerState.durationMs || DEFAULT_DURATION_MS) / 60000);
-    const hrs = Math.floor(totalMins / 60);
-    const mins = totalMins % 60;
-    $('#timerHoursInput').value = String(hrs);
-    $('#timerMinutesInput').value = String(mins);
+    $('#timerHoursInput').value = String(Math.floor(totalMins / 60));
+    $('#timerMinutesInput').value = String(totalMins % 60);
   }
 
   function saveTimer() {
     saveJSON(STORAGE_KEYS.TIMER, timerState);
   }
 
-  function startTimerFromNow() {
+  function startTimerFromNow(silent = false) {
     const dur = getConfiguredDurationMs();
     const now = Date.now();
     timerState.durationMs = dur;
@@ -703,12 +980,11 @@
     $('#timerStartTimeInput').value = formatClock(new Date(now));
     saveTimer();
     renderTimerUI();
-    showToast(`Timer started — due ${formatClock(new Date(timerState.targetEpoch))}`);
+    if (!silent) showToast(`Timer started — due ${formatClock(new Date(timerState.targetEpoch))}`);
   }
 
   function resumeTimer() {
-    const now = Date.now();
-    timerState.targetEpoch = now + Math.max(0, timerState.remainingMs);
+    timerState.targetEpoch = Date.now() + Math.max(0, timerState.remainingMs);
     timerState.status = 'running';
     timerState.alertFired = false;
     timerState.bannerDismissed = false;
@@ -719,8 +995,7 @@
 
   function pauseTimer() {
     if (timerState.status !== 'running') return;
-    const rem = Math.max(0, timerState.targetEpoch - Date.now());
-    timerState.remainingMs = rem;
+    timerState.remainingMs = Math.max(0, timerState.targetEpoch - Date.now());
     timerState.targetEpoch = null;
     timerState.status = 'paused';
     saveTimer();
@@ -755,7 +1030,7 @@
     const startDate = new Date(now);
     startDate.setHours(hh, mm, 0, 0);
 
-    // Night-shift friendly adjustment: if entered start time is >12h ahead of now, assume it was yesterday
+    // Night-shift rollover: if entered time is >12h ahead of now, treat as yesterday
     if (startDate.getTime() - now.getTime() > 12 * 60 * 60 * 1000) {
       startDate.setDate(startDate.getDate() - 1);
     }
@@ -774,11 +1049,11 @@
     renderTimerUI();
 
     const dueStr = formatClock(new Date(targetEpoch));
-    if (timerState.status === 'overdue') {
-      showToast(`Started ${val} — was due at ${dueStr} (overdue)`);
-    } else {
-      showToast(`Started ${val} — due at ${dueStr}`);
-    }
+    showToast(
+      timerState.status === 'overdue'
+        ? `Started ${val} — was due at ${dueStr} (overdue)`
+        : `Started ${val} — due at ${dueStr}`
+    );
   }
 
   function renderTimerUI() {
@@ -797,15 +1072,13 @@
 
     if (timerState.status === 'running' || timerState.status === 'overdue') {
       msToDisplay = timerState.targetEpoch - now;
-      if (msToDisplay <= 0) {
-        if (timerState.status !== 'overdue') {
-          timerState.status = 'overdue';
-          if (!timerState.alertFired) {
-            timerState.alertFired = true;
-            playAlertTone();
-          }
-          saveTimer();
+      if (msToDisplay <= 0 && timerState.status !== 'overdue') {
+        timerState.status = 'overdue';
+        if (!timerState.alertFired) {
+          timerState.alertFired = true;
+          playAlertTone();
         }
+        saveTimer();
       }
     }
 
@@ -849,7 +1122,6 @@
       const startStr = timerState.startEpoch ? `Started ${formatClock(new Date(timerState.startEpoch))} • ` : '';
       targetInfo.textContent = `${startStr}Due ${formatClock(dueDate)}`;
       startPauseBtn.textContent = 'Pause';
-
       const fraction = Math.max(0, Math.min(1, rem / totalDur));
       ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - fraction));
 
@@ -926,9 +1198,7 @@
       $('#timerHoursInput').value = '4';
       $('#timerMinutesInput').value = '0';
       timerState.durationMs = DEFAULT_DURATION_MS;
-      if (timerState.status === 'idle') {
-        timerState.remainingMs = DEFAULT_DURATION_MS;
-      }
+      if (timerState.status === 'idle') timerState.remainingMs = DEFAULT_DURATION_MS;
       saveTimer();
       renderTimerUI();
       showToast('Duration set to 4 hours');
@@ -937,9 +1207,7 @@
     const onDurationEdit = () => {
       const dur = getConfiguredDurationMs();
       timerState.durationMs = dur;
-      if (timerState.status === 'idle') {
-        timerState.remainingMs = dur;
-      }
+      if (timerState.status === 'idle') timerState.remainingMs = dur;
       saveTimer();
       renderTimerUI();
     };
@@ -974,10 +1242,10 @@
     initTheme();
     initOfflineSupport();
     initNavigation();
-    initForms();
+    initSampleWorkflow();
     initLogsControls();
     initTimer();
-    renderAllLogs();
+    renderAllViews();
   }
 
   document.addEventListener('DOMContentLoaded', init);
