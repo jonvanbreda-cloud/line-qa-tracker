@@ -287,16 +287,24 @@
     });
 
     const form = $('#sampleForm');
+    const prompt = $('#categoryPrompt');
+    const dock = $('#categoryDock');
+
     if (!typeKey) {
       form.classList.add('hidden');
+      prompt.classList.remove('hidden');
+      dock.classList.remove('compact');
       $$('.type-fields').forEach((el) => el.classList.add('hidden'));
       return;
     }
 
+    prompt.classList.add('hidden');
+    dock.classList.add('compact');
     form.classList.remove('hidden');
     $$('.type-fields').forEach((el) => {
       el.classList.toggle('hidden', el.id !== `fields-${typeKey}`);
     });
+    $('.app-main').scrollTop = 0;
     saveDraft();
   }
 

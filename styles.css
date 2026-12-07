@@ -281,7 +281,9 @@ body {
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 14px 14px 28px;
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
 }
 
 .tab-panel {
@@ -289,7 +291,101 @@ body {
 }
 
 .tab-panel.active {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* Thumb-friendly full-height layout for Home & Editor */
+.sample-home,
+.sample-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 100%;
+}
+
+.home-content,
+.editor-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 14px;
+}
+
+.thumb-dock {
+  position: sticky;
+  bottom: 0;
+  margin: auto -14px -16px;
+  padding: 12px 14px 12px;
+  background: linear-gradient(to top, var(--bg) 78%, rgba(11, 17, 32, 0));
+  z-index: 15;
+}
+
+html[data-theme="light"] .thumb-dock {
+  background: linear-gradient(to top, var(--bg) 78%, rgba(241, 245, 249, 0));
+}
+
+.picker-dock {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.22);
+}
+
+.picker-dock.compact .section-kicker,
+.picker-dock.compact .type-sub {
+  display: none;
+}
+
+.picker-dock.compact {
+  padding: 9px 14px;
+}
+
+.picker-dock.compact .type-card {
+  flex-direction: row;
+  padding: 10px 8px;
+  gap: 7px;
+  border-radius: 11px;
+}
+
+.picker-dock.compact .type-name {
+  font-size: 0.9rem;
+}
+
+.category-prompt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px 18px;
+  color: var(--text-muted);
+}
+
+.prompt-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.category-prompt h2 {
+  margin: 0 0 6px;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.category-prompt p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
 }
 
 .panel-header {
