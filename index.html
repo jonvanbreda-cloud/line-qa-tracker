@@ -153,14 +153,6 @@
 
           <!-- Sample Form (shown once a type is picked) -->
           <form id="sampleForm" class="entry-form hidden" autocomplete="off">
-            <!-- Shared Sample Info (minimal: Batch / Product, remembers last value) -->
-            <div class="meta-bar meta-single">
-              <div class="field compact">
-                <label for="meta-batch">Batch / Product <span class="unit">optional • remembered</span></label>
-                <input id="meta-batch" name="batch" type="text" placeholder="e.g. Energy 500mL • Batch 204" />
-              </div>
-            </div>
-
             <!-- ===== ENERGY FIELDS ===== -->
             <div id="fields-energy" class="type-fields hidden">
               <div class="group-card">
@@ -303,6 +295,14 @@
                     <input id="ccp-chlorine" name="ccp_freeChlorine" type="text" inputmode="decimal" placeholder="1.50" />
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Shared Sample Info (Batch / Product — positioned below measurements) -->
+            <div class="meta-bar meta-single">
+              <div class="field compact">
+                <label for="meta-batch">Batch / Product <span class="unit">optional • remembered</span></label>
+                <input id="meta-batch" name="batch" type="text" placeholder="e.g. Energy 500mL • Batch 204" />
               </div>
             </div>
 

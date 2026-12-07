@@ -579,7 +579,7 @@ body {
 .field-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 11px;
 }
 
 .field-span-2 {
@@ -589,11 +589,11 @@ body {
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 7px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 9px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  padding: 13px 13px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
@@ -618,15 +618,15 @@ body {
   align-items: baseline;
   justify-content: space-between;
   gap: 4px;
-  font-size: 0.74rem;
-  font-weight: 700;
+  font-size: 0.8rem;
+  font-weight: 800;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
 .field label .unit {
-  font-size: 0.7rem;
+  font-size: 0.76rem;
   font-weight: 700;
   text-transform: none;
   letter-spacing: 0;
@@ -640,26 +640,36 @@ body {
   background: transparent;
   color: var(--text);
   font-family: inherit;
-  font-size: 1.12rem;
-  font-weight: 700;
-  padding: 2px 0;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  font-weight: 800;
+  padding: 4px 0 2px;
   outline: none;
   font-variant-numeric: tabular-nums;
 }
 
+.side-card .field {
+  padding: 12px 10px;
+}
+
+.side-card .field input {
+  font-size: 1.45rem;
+}
+
 .field textarea {
-  font-size: 0.95rem;
+  font-size: 0.98rem;
+  line-height: 1.4;
   font-weight: 500;
   resize: vertical;
-  min-height: 64px;
+  min-height: 68px;
 }
 
 .field.compact input {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 0.94rem;
+  padding: 9px 11px;
+  font-size: 0.98rem;
   font-weight: 600;
 }
 
@@ -1215,19 +1225,20 @@ body {
   align-items: baseline;
   gap: 6px;
   background: var(--surface-2);
-  border-radius: 8px;
-  padding: 6px 9px;
-  font-size: 0.82rem;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.92rem;
 }
 
 .metric-key {
   color: var(--text-muted);
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .metric-val {
   font-weight: 800;
+  font-size: 0.98rem;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
