@@ -1584,31 +1584,40 @@ html[data-theme="light"] .thumb-dock {
 }
 
 .log-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .metric-item {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 6px;
+  gap: 10px;
   background: var(--surface-2);
-  border-radius: 9px;
-  padding: 8px 10px;
-  font-size: 0.92rem;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.94rem;
+}
+
+.metric-item.metric-calc {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+
+.metric-item.metric-calc .metric-key {
+  color: var(--accent);
 }
 
 .metric-key {
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
 }
 
 .metric-val {
   font-weight: 800;
-  font-size: 0.98rem;
+  font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }

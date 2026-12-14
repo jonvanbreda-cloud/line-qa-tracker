@@ -1004,8 +1004,9 @@
           .map((f) => {
             const val = escapeHtml(vals[f.key]);
             const unitStr = f.unit ? ` ${f.unit}` : '';
+            const calcCls = f.key === 'acidityWv' ? ' metric-calc' : '';
             return `
-              <div class="metric-item">
+              <div class="metric-item${calcCls}">
                 <span class="metric-key">${escapeHtml(f.label)}</span>
                 <span class="metric-val">${val}${escapeHtml(unitStr)}</span>
               </div>
