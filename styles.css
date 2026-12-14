@@ -485,8 +485,75 @@ html[data-theme="light"] .thumb-dock {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 12px;
+}
+
+.editor-top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-accent-sm {
+  border: none;
+  background: var(--accent);
+  color: #0b1120;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-ghost-xs {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--accent);
+  padding: 4px 9px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.next-sap-banner {
+  width: 100%;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.next-sap-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.next-sap-kicker {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.next-sap-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .stamp-pill {
@@ -676,6 +743,58 @@ html[data-theme="light"] .thumb-dock {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 11px;
+}
+
+.field-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-left-accent {
+  border-left: 4px solid var(--left-accent);
+}
+
+.field-right-accent {
+  border-left: 4px solid var(--right-accent);
+}
+
+.calc-box {
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent);
+  border-radius: 13px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.calc-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.calc-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.calc-val {
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.calc-formula {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
 .field-span-2 {
@@ -966,7 +1085,146 @@ html[data-theme="light"] .thumb-dock {
   margin: 0 0 8px;
 }
 
-/* ===== TAB 2: TIMER ===== */
+/* ===== TAB 2: SAP RUN SCHEDULE ===== */
+.sap-config-card {
+  margin-bottom: 12px;
+}
+
+.sap-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.sap-progress-pill {
+  background: var(--success-soft);
+  color: var(--success);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.sap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 18px;
+}
+
+.sap-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+}
+
+.sap-row.is-next {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sap-row.is-done {
+  opacity: 0.58;
+  border-color: var(--success);
+}
+
+.sap-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sap-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: transparent;
+}
+
+.sap-row.is-done .sap-check {
+  background: var(--success);
+  border-color: var(--success);
+  color: #0b1120;
+}
+
+.sap-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sap-row-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.sap-row.is-done .sap-row-title {
+  text-decoration: line-through;
+}
+
+.sap-row-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sap-row-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.seam-badge {
+  background: var(--ccp-soft);
+  border: 1px solid var(--ccp);
+  color: var(--ccp);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.next-badge {
+  background: var(--accent);
+  color: #0b1120;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+/* ===== TAB 3: TIMER ===== */
 .timer-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1359,14 +1617,14 @@ html[data-theme="light"] .thumb-dock {
   font-size: 0.9rem;
 }
 
-/* 3-Tab Bottom Navigation */
+/* 4-Tab Bottom Navigation */
 .bottom-nav {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding: 6px 8px calc(6px + var(--safe-bottom));
-  gap: 6px;
+  padding: 6px 6px calc(6px + var(--safe-bottom));
+  gap: 4px;
   flex-shrink: 0;
   z-index: 20;
 }

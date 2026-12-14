@@ -6,6 +6,7 @@
     SAMPLES: 'lineqa_samples_v2',
     DRAFT: 'lineqa_active_draft_v2',
     LAST_BATCH: 'lineqa_last_batch_v2',
+    SAP: 'lineqa_sap_v1',
     TIMER: 'lineqa_timer_v1',
     THEME: 'lineqa_theme_v1'
   };
@@ -17,24 +18,31 @@
     energy: {
       label: 'Energy',
       fields: [
-        { key: 'density', inputName: 'energy_density', label: 'Density', unit: 'g/cm³' },
-        { key: 'co2', inputName: 'energy_co2', label: 'CO₂ Conc.', unit: 'vol.' },
-        { key: 'o2', inputName: 'energy_o2', label: 'O₂', unit: 'ppm' },
-        { key: 'brix', inputName: 'energy_brix', label: 'Brix', unit: '°Bx' },
-        { key: 'ph', inputName: 'energy_ph', label: 'pH', unit: '' },
-        { key: 'totalAcidity', inputName: 'energy_totalAcidity', label: 'Total Acidity', unit: 'g/L' }
+        { key: 'density', inputName: 'energy_density', label: 'Density', unit: 'g/cm³', placeholder: '1.0000' },
+        { key: 'co2', inputName: 'energy_co2', label: 'CO₂', unit: 'vol.', placeholder: '2.80' },
+        { key: 'o2', inputName: 'energy_o2', label: 'O₂', unit: 'ppm', placeholder: '0.05' },
+        { key: 'brix', inputName: 'energy_brix', label: 'Brix', unit: '°Bx', placeholder: '11.2' },
+        { key: 'ph', inputName: 'energy_ph', label: 'pH', unit: '', placeholder: '3.30' },
+        { key: 'acidity', inputName: 'energy_acidity', label: 'Acidity', unit: 'w/w', placeholder: '0.60' }
+      ],
+      extraDisplay: [
+        { key: 'acidityWv', label: 'Acidity (w/v)', unit: 'w/v' }
       ]
     },
     alcohol: {
       label: 'Alcohol',
       fields: [
-        { key: 'density', inputName: 'alcohol_density', label: 'Density', unit: 'g/cm³' },
-        { key: 'co2', inputName: 'alcohol_co2', label: 'CO₂', unit: 'vol.' },
-        { key: 'o2', inputName: 'alcohol_o2', label: 'O₂', unit: 'ppm' },
-        { key: 'sg', inputName: 'alcohol_sg', label: 'Specific Gravity', unit: 'SG' },
-        { key: 'refractiveIndex', inputName: 'alcohol_refractiveIndex', label: 'Refractive Index', unit: 'nD' },
-        { key: 'colour', inputName: 'alcohol_colour', label: 'Colour', unit: 'nm' },
-        { key: 'acidity', inputName: 'alcohol_acidity', label: 'Alcohol Acidity', unit: 'g/L' }
+        { key: 'abv', inputName: 'alcohol_abv', label: 'Alcohol', unit: '% ABV', placeholder: '5.00' },
+        { key: 'density', inputName: 'alcohol_density', label: 'Density', unit: 'g/cm³', placeholder: '0.9950' },
+        { key: 'sg', inputName: 'alcohol_sg', label: 'SG', unit: 'SG', placeholder: '1.008' },
+        { key: 'co2', inputName: 'alcohol_co2', label: 'CO₂', unit: 'vol.', placeholder: '2.50' },
+        { key: 'o2', inputName: 'alcohol_o2', label: 'O₂', unit: 'ppm', placeholder: '0.04' },
+        { key: 'refractiveIndex', inputName: 'alcohol_refractiveIndex', label: 'Refractive Index', unit: 'nD', placeholder: '1.3420' },
+        { key: 'colour', inputName: 'alcohol_colour', label: 'Colour', unit: 'nm', placeholder: '430' },
+        { key: 'acidity', inputName: 'alcohol_acidity', label: 'Acidity', unit: 'w/w', placeholder: '0.45' }
+      ],
+      extraDisplay: [
+        { key: 'acidityWv', label: 'Acidity (w/v)', unit: 'w/v' }
       ]
     },
     ccp: {
@@ -42,7 +50,7 @@
       groups: [
         {
           title: 'Air Rinser',
-          keys: ['leftPressure', 'rightPressure', 'leftFlow', 'rightFlow']
+          keys: ['leftPressure', 'rightPressure']
         },
         {
           title: 'Warmer',
@@ -50,15 +58,14 @@
         }
       ],
       fields: [
-        { key: 'leftPressure', inputName: 'ccp_leftPressure', label: 'Left Pressure', unit: 'bar' },
-        { key: 'rightPressure', inputName: 'ccp_rightPressure', label: 'Right Pressure', unit: 'bar' },
-        { key: 'leftFlow', inputName: 'ccp_leftFlow', label: 'Left Flow Meter', unit: 'L/min' },
-        { key: 'rightFlow', inputName: 'ccp_rightFlow', label: 'Right Flow Meter', unit: 'L/min' },
-        { key: 'temperature', inputName: 'ccp_temperature', label: 'Temperature', unit: '°C' },
-        { key: 'dewPoint', inputName: 'ccp_dewPoint', label: 'Dew Point', unit: '°C' },
-        { key: 'ph', inputName: 'ccp_ph', label: 'Warmer pH', unit: '' },
-        { key: 'freeChlorine', inputName: 'ccp_freeChlorine', label: 'Free Chlorine', unit: 'ppm' }
-      ]
+        { key: 'leftPressure', inputName: 'ccp_leftPressure', label: 'Left Pressure', unit: 'bar', placeholder: '0.0' },
+        { key: 'rightPressure', inputName: 'ccp_rightPressure', label: 'Right Pressure', unit: 'bar', placeholder: '0.0' },
+        { key: 'temperature', inputName: 'ccp_temperature', label: 'Temperature', unit: '°C', placeholder: '38.5' },
+        { key: 'dewPoint', inputName: 'ccp_dewPoint', label: 'Dew Point', unit: '°C', placeholder: '18.0' },
+        { key: 'ph', inputName: 'ccp_ph', label: 'Warmer pH', unit: '', placeholder: '7.20' },
+        { key: 'freeChlorine', inputName: 'ccp_freeChlorine', label: 'Free Chlorine', unit: 'ppm', placeholder: '1.50' }
+      ],
+      extraDisplay: []
     }
   };
 
@@ -80,6 +87,15 @@
     qaStatus: 'Pass'
   };
 
+  // SAP Can Count Run State
+  let sapState = loadJSON(STORAGE_KEYS.SAP, {
+    start: '0',
+    end: '900000',
+    freq: '90000',
+    doneMap: {} // { "<countKey>": "04:15" }
+  });
+
+  // Timer State
   let timerState = loadJSON(STORAGE_KEYS.TIMER, {
     status: 'idle',
     durationMs: DEFAULT_DURATION_MS,
@@ -123,6 +139,33 @@
 
   function pad2(n) {
     return String(Math.floor(Math.abs(n))).padStart(2, '0');
+  }
+
+  function parseNum(str) {
+    if (str === undefined || str === null) return NaN;
+    const cleaned = String(str).trim().replace(/,/g, '.');
+    if (cleaned === '') return NaN;
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function parseCanCount(str) {
+    if (str === undefined || str === null) return NaN;
+    const cleaned = String(str).replace(/[\s,]/g, '');
+    if (cleaned === '') return NaN;
+    const n = Number(cleaned);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : NaN;
+  }
+
+  function formatNumber(n) {
+    return Number(n).toLocaleString('en-US');
+  }
+
+  function calcAcidityWv(acidityStr, densityStr) {
+    const a = parseNum(acidityStr);
+    const d = parseNum(densityStr);
+    if (!Number.isFinite(a) || !Number.isFinite(d)) return '';
+    return (a * d).toFixed(4);
   }
 
   function formatDuration(ms) {
@@ -221,13 +264,11 @@
     updateStatus();
 
     if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-      navigator.serviceWorker.register('./sw.js').catch(() => {
-        // Ignore in restricted environments
-      });
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   }
 
-  // ==================== 3-TAB NAVIGATION ====================
+  // ==================== 4-TAB NAVIGATION ====================
   function switchTab(tabName) {
     $$('.tab-panel').forEach((panel) => {
       panel.classList.toggle('active', panel.id === `tab-${tabName}`);
@@ -244,6 +285,18 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
     $('#headerTimerPill').addEventListener('click', () => switchTab('timer'));
+    $('#homeNextSapCard').addEventListener('click', () => switchTab('sap'));
+  }
+
+  // ==================== LIVE ACIDITY (w/v) CALCULATION ====================
+  function updateAcidityCalculations() {
+    const enWv = calcAcidityWv($('#en-acidity')?.value, $('#en-density')?.value);
+    const enOut = $('#en-acidity-wv-val');
+    if (enOut) enOut.textContent = enWv ? `${enWv} w/v` : '—';
+
+    const alWv = calcAcidityWv($('#al-acidity')?.value, $('#al-density')?.value);
+    const alOut = $('#al-acidity-wv-val');
+    if (alOut) alOut.textContent = alWv ? `${alWv} w/v` : '—';
   }
 
   // ==================== TAB 1: NEW SAMPLE WORKFLOW ====================
@@ -251,6 +304,43 @@
     const now = new Date();
     const el = $('#liveClockSub');
     if (el) el.textContent = `${formatStampPretty(now.toISOString())} • Offline Ready`;
+  }
+
+  function getLatestSampleByType(typeKey) {
+    return samples.find((s) => s.type === typeKey) || null;
+  }
+
+  function updatePreviousPlaceholders(typeKey) {
+    const schema = SAMPLE_TYPES[typeKey];
+    if (!schema) return;
+    const prev = getLatestSampleByType(typeKey);
+    const form = $('#sampleForm');
+
+    schema.fields.forEach((f) => {
+      const input = form.elements.namedItem(f.inputName);
+      if (!input) return;
+      const prevVal = prev?.values?.[f.key] ?? (f.key === 'acidity' ? prev?.values?.totalAcidity : undefined);
+      input.placeholder = prevVal !== undefined && prevVal !== '' ? `Prev: ${prevVal}` : f.placeholder;
+    });
+  }
+
+  function fillFromPrevious(typeKey) {
+    const prev = getLatestSampleByType(typeKey);
+    if (!prev) {
+      showToast(`No previous ${SAMPLE_TYPES[typeKey]?.label || ''} entry yet`);
+      return;
+    }
+    const form = $('#sampleForm');
+    SAMPLE_TYPES[typeKey].fields.forEach((f) => {
+      const input = form.elements.namedItem(f.inputName);
+      const val = prev.values?.[f.key] ?? (f.key === 'acidity' ? prev.values?.totalAcidity : '');
+      if (input && val !== undefined && val !== '') {
+        input.value = val;
+      }
+    });
+    updateAcidityCalculations();
+    saveDraft();
+    showToast(`Copied values from previous ${SAMPLE_TYPES[typeKey].label}`);
   }
 
   function saveDraft() {
@@ -280,7 +370,109 @@
     });
   }
 
-  function selectSampleType(typeKey) {
+  function collectCurrentEntryData() {
+    if (!editorState.type || !SAMPLE_TYPES[editorState.type]) return null;
+    const form = $('#sampleForm');
+    const schema = SAMPLE_TYPES[editorState.type];
+    const values = {};
+    let filledCount = 0;
+
+    schema.fields.forEach((f) => {
+      const input = form.elements.namedItem(f.inputName);
+      const val = input ? input.value.trim() : '';
+      if (val !== '') {
+        values[f.key] = val;
+        filledCount += 1;
+      }
+    });
+
+    // Compute Acidity (w/v) for Energy & Alcohol
+    if (editorState.type === 'energy' || editorState.type === 'alcohol') {
+      const wv = calcAcidityWv(values.acidity, values.density);
+      if (wv) values.acidityWv = wv;
+    }
+
+    const batch = ($('#meta-batch').value || '').trim();
+    const notes = ($('#sample-notes').value || '').trim();
+
+    return {
+      schema,
+      values,
+      filledCount,
+      batch,
+      notes
+    };
+  }
+
+  function persistCurrentSample({ silent = false, autoSaved = false } = {}) {
+    const data = collectCurrentEntryData();
+    if (!data) return false;
+    if (data.filledCount === 0 && !data.notes) return false;
+
+    localStorage.setItem(STORAGE_KEYS.LAST_BATCH, data.batch);
+
+    const record = {
+      id: editorState.editingId || generateId(),
+      type: editorState.type,
+      timestamp: editorState.timestamp || new Date().toISOString(),
+      batch: data.batch,
+      qaStatus: editorState.qaStatus || 'Pass',
+      notes: data.notes,
+      values: data.values
+    };
+
+    if (editorState.editingId) {
+      const idx = samples.findIndex((s) => s.id === editorState.editingId);
+      if (idx >= 0) samples[idx] = record;
+      else samples.unshift(record);
+    } else {
+      samples.unshift(record);
+    }
+
+    samples.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    saveJSON(STORAGE_KEYS.SAMPLES, samples);
+    renderAllViews();
+
+    if (!silent) {
+      if (autoSaved) {
+        showToast(`Auto-saved previous ${data.schema.label} entry`);
+      } else if (editorState.editingId) {
+        showToast(`${data.schema.label} sample updated`);
+      } else {
+        showToast(`${data.schema.label} sample saved (${data.filledCount} field${data.filledCount === 1 ? '' : 's'})`);
+      }
+    }
+    return true;
+  }
+
+  function clearCurrentTypeInputs() {
+    const form = $('#sampleForm');
+    Object.values(SAMPLE_TYPES).forEach((schema) => {
+      schema.fields.forEach((f) => {
+        const input = form.elements.namedItem(f.inputName);
+        if (input) input.value = '';
+      });
+    });
+    $('#sample-notes').value = '';
+    setQaStatus('Pass');
+    updateAcidityCalculations();
+  }
+
+  function selectSampleType(typeKey, { autoSavePrevious = false } = {}) {
+    // If switching from another category that has unsaved data, auto-save it first!
+    if (autoSavePrevious && editorState.type && editorState.type !== typeKey) {
+      const didAutoSave = persistCurrentSample({ autoSaved: true });
+      if (didAutoSave) {
+        // Fresh sample session for the newly picked category
+        editorState.editingId = null;
+        editorState.timestamp = new Date().toISOString();
+        $('#sampleStampText').textContent = formatStampPretty(editorState.timestamp);
+        $('#editingNotice').classList.add('hidden');
+        $('#saveSampleBtnText').textContent = 'Save Sample';
+        clearCurrentTypeInputs();
+      }
+    }
+
     editorState.type = typeKey;
     $$('.type-card[data-sample-type]').forEach((btn) => {
       btn.classList.toggle('selected', btn.dataset.sampleType === typeKey);
@@ -304,11 +496,18 @@
     $$('.type-fields').forEach((el) => {
       el.classList.toggle('hidden', el.id !== `fields-${typeKey}`);
     });
+    updatePreviousPlaceholders(typeKey);
+    updateAcidityCalculations();
     $('.app-main').scrollTop = 0;
     saveDraft();
   }
 
-  function openNewSample() {
+  function openNewSample({ autoSavePrevious = true } = {}) {
+    let autoSavedPrev = false;
+    if (autoSavePrevious && editorState.open) {
+      autoSavedPrev = persistCurrentSample({ autoSaved: true });
+    }
+
     const form = $('#sampleForm');
     form.reset();
 
@@ -320,7 +519,6 @@
       qaStatus: 'Pass'
     };
 
-    // Remember last Batch / Product name so user doesn't retype all shift
     const lastBatch = localStorage.getItem(STORAGE_KEYS.LAST_BATCH) || '';
     const batchInput = $('#meta-batch');
     if (batchInput) batchInput.value = lastBatch;
@@ -331,15 +529,24 @@
     $('#sampleStampText').textContent = formatStampPretty(editorState.timestamp);
 
     setQaStatus('Pass');
+    updateAcidityCalculations();
     selectSampleType(null);
 
     $('#sampleHomeView').classList.add('hidden');
     $('#sampleEditorView').classList.remove('hidden');
     saveDraft();
     $('.app-main').scrollTop = 0;
+
+    if (!autoSavedPrev && autoSavePrevious) {
+      // Fresh test ready
+    }
   }
 
   function openEditSample(sample) {
+    if (editorState.open) {
+      persistCurrentSample({ autoSaved: true });
+    }
+
     const form = $('#sampleForm');
     form.reset();
 
@@ -359,8 +566,9 @@
     if (schema) {
       schema.fields.forEach((f) => {
         const input = form.elements.namedItem(f.inputName);
-        if (input && sample.values && sample.values[f.key] !== undefined) {
-          input.value = sample.values[f.key];
+        const val = sample.values?.[f.key] ?? (f.key === 'acidity' ? sample.values?.totalAcidity : undefined);
+        if (input && val !== undefined) {
+          input.value = val;
         }
       });
     }
@@ -377,7 +585,10 @@
     saveDraft();
   }
 
-  function closeSampleEditor() {
+  function closeSampleEditor({ autoSaveIfDirty = false } = {}) {
+    if (autoSaveIfDirty && editorState.open) {
+      persistCurrentSample({ autoSaved: true });
+    }
     editorState.open = false;
     editorState.editingId = null;
     clearDraft();
@@ -424,64 +635,19 @@
       return;
     }
 
-    const form = $('#sampleForm');
-    const schema = SAMPLE_TYPES[editorState.type];
-    const values = {};
-    let filledCount = 0;
-
-    schema.fields.forEach((f) => {
-      const input = form.elements.namedItem(f.inputName);
-      const val = input ? input.value.trim() : '';
-      if (val !== '') {
-        values[f.key] = val;
-        filledCount += 1;
-      }
-    });
-
-    const batch = ($('#meta-batch').value || '').trim();
-    const notes = ($('#sample-notes').value || '').trim();
-
-    if (filledCount === 0 && !notes) {
+    const shouldRestartTimer = $('#restartTimerOnSave').checked;
+    const saved = persistCurrentSample({ silent: shouldRestartTimer });
+    if (!saved) {
       showToast('Enter at least one reading or a note');
       return;
     }
 
-    // Remember batch/product name for next sample (or clear if emptied)
-    localStorage.setItem(STORAGE_KEYS.LAST_BATCH, batch);
-
-    const record = {
-      id: editorState.editingId || generateId(),
-      type: editorState.type,
-      timestamp: editorState.timestamp || new Date().toISOString(),
-      batch,
-      qaStatus: editorState.qaStatus || 'Pass',
-      notes,
-      values
-    };
-
-    if (editorState.editingId) {
-      const idx = samples.findIndex((s) => s.id === editorState.editingId);
-      if (idx >= 0) {
-        samples[idx] = record;
-      } else {
-        samples.unshift(record);
-      }
-    } else {
-      samples.unshift(record);
-    }
-
-    samples.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-    saveJSON(STORAGE_KEYS.SAMPLES, samples);
-
-    const shouldRestartTimer = $('#restartTimerOnSave').checked;
-    const wasEdit = Boolean(editorState.editingId);
-    closeSampleEditor();
+    const typeLabel = SAMPLE_TYPES[editorState.type].label;
+    closeSampleEditor({ autoSaveIfDirty: false });
 
     if (shouldRestartTimer) {
       startTimerFromNow(true);
-      showToast(`${schema.label} saved & 4h timer started`);
-    } else {
-      showToast(wasEdit ? `${schema.label} sample updated` : `${schema.label} sample saved (${filledCount} field${filledCount === 1 ? '' : 's'})`);
+      showToast(`${typeLabel} saved & 4h timer started`);
     }
   }
 
@@ -490,10 +656,12 @@
     clearInterval(clockIntervalId);
     clockIntervalId = setInterval(updateLiveClock, 15000);
 
-    $('#newSampleBtn').addEventListener('click', openNewSample);
+    $('#newSampleBtn').addEventListener('click', () => openNewSample({ autoSavePrevious: true }));
+    $('#newTestFromEditorBtn').addEventListener('click', () => openNewSample({ autoSavePrevious: true }));
 
+    // ← Done auto-saves if user entered data so nothing is lost accidentally
     $('#cancelSampleBtn').addEventListener('click', () => {
-      closeSampleEditor();
+      closeSampleEditor({ autoSaveIfDirty: true });
     });
 
     $('#restampNowBtn').addEventListener('click', () => {
@@ -505,8 +673,12 @@
 
     $$('.type-card[data-sample-type]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        selectSampleType(btn.dataset.sampleType);
+        selectSampleType(btn.dataset.sampleType, { autoSavePrevious: true });
       });
+    });
+
+    $$('[data-fill-prev]').forEach((btn) => {
+      btn.addEventListener('click', () => fillFromPrevious(btn.dataset.fillPrev));
     });
 
     $$('.qa-pill[data-qa-status]').forEach((btn) => {
@@ -518,43 +690,244 @@
 
     $('#clearFieldsBtn').addEventListener('click', () => {
       if (!editorState.type) return;
-      const form = $('#sampleForm');
-      SAMPLE_TYPES[editorState.type].fields.forEach((f) => {
-        const input = form.elements.namedItem(f.inputName);
-        if (input) input.value = '';
-      });
-      $('#sample-notes').value = '';
-      setQaStatus('Pass');
+      clearCurrentTypeInputs();
       saveDraft();
       showToast('Fields cleared');
     });
 
-    $('#sampleForm').addEventListener('input', saveDraft);
+    $('#sampleForm').addEventListener('input', () => {
+      updateAcidityCalculations();
+      saveDraft();
+    });
     $('#sampleForm').addEventListener('submit', handleSampleSubmit);
 
     restoreDraftIfPresent();
   }
 
+  // ==================== TAB 2: SAP RUN / CAN COUNT SCHEDULE ====================
+  function generateSapTests() {
+    const start = parseCanCount(sapState.start);
+    const end = parseCanCount(sapState.end);
+    const freq = parseCanCount(sapState.freq);
+
+    if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(freq)) {
+      return { error: 'Enter Start of Run, End of Run, and Testing Frequency (cans).' };
+    }
+    if (freq <= 0) {
+      return { error: 'Testing frequency must be greater than 0 cans.' };
+    }
+    if (end < start) {
+      return { error: 'End of Run must be greater than or equal to Start of Run.' };
+    }
+
+    const totalSteps = Math.ceil((end - start) / freq);
+    if (totalSteps > 500) {
+      return { error: `That generates ${formatNumber(totalSteps)} tests — check your testing frequency (e.g. 90,000).` };
+    }
+
+    const rows = [];
+    let idx = 0;
+    let current = start;
+
+    if (start === end) {
+      rows.push({
+        key: String(start),
+        index: 0,
+        count: start,
+        label: 'SOR / EOR',
+        sub: `${formatNumber(start)} cans`,
+        isSor: true,
+        isEor: true,
+        hasSeams: true
+      });
+      return { rows };
+    }
+
+    while (current < end) {
+      const isSor = idx === 0;
+      rows.push({
+        key: String(current),
+        index: idx,
+        count: current,
+        label: isSor ? 'SOR' : formatNumber(current),
+        sub: isSor ? `Start of Run • ${formatNumber(current)} cans` : `Test #${idx + 1} • ${formatNumber(current)} cans`,
+        isSor,
+        isEor: false,
+        hasSeams: isSor || idx % 2 === 0
+      });
+      current += freq;
+      idx += 1;
+    }
+
+    // End of Run ALWAYS included with Seams test
+    rows.push({
+      key: String(end),
+      index: idx,
+      count: end,
+      label: `EOR (${formatNumber(end)})`,
+      sub: `End of Run • Test #${idx + 1}`,
+      isSor: false,
+      isEor: true,
+      hasSeams: true
+    });
+
+    return { rows };
+  }
+
+  function renderSapSchedule() {
+    const listEl = $('#sapScheduleList');
+    const summaryText = $('#sapSummaryText');
+    const progressText = $('#sapProgressText');
+    const homeCard = $('#homeNextSapCard');
+    const homeVal = $('#homeNextSapVal');
+    const homeBadge = $('#homeNextSapBadge');
+
+    const result = generateSapTests();
+    if (result.error) {
+      summaryText.textContent = 'Check run inputs';
+      progressText.textContent = '—';
+      listEl.innerHTML = `<div class="empty-state">${escapeHtml(result.error)}</div>`;
+      homeCard.classList.add('hidden');
+      return;
+    }
+
+    const rows = result.rows;
+    const doneMap = sapState.doneMap || {};
+    const seamCount = rows.filter((r) => r.hasSeams).length;
+    const doneCount = rows.filter((r) => Boolean(doneMap[r.key])).length;
+    const nextRow = rows.find((r) => !doneMap[r.key]) || null;
+
+    summaryText.textContent = `${rows.length} SAP tests • ${seamCount} seam checks`;
+    progressText.textContent = `${doneCount} / ${rows.length} done`;
+
+    // Update Home Next SAP Test banner
+    if (nextRow) {
+      homeCard.classList.remove('hidden');
+      homeVal.textContent = nextRow.isSor
+        ? `SOR (${formatNumber(nextRow.count)} cans)`
+        : nextRow.isEor
+        ? `EOR (${formatNumber(nextRow.count)} cans)`
+        : `${formatNumber(nextRow.count)} cans`;
+      homeBadge.classList.toggle('hidden', !nextRow.hasSeams);
+    } else if (rows.length > 0) {
+      homeCard.classList.remove('hidden');
+      homeVal.textContent = `Run complete (${rows.length}/${rows.length} tests done)`;
+      homeBadge.classList.add('hidden');
+    } else {
+      homeCard.classList.add('hidden');
+    }
+
+    listEl.innerHTML = rows
+      .map((row) => {
+        const doneTime = doneMap[row.key];
+        const isDone = Boolean(doneTime);
+        const isNext = nextRow && nextRow.key === row.key;
+        const subLine = isDone ? `${row.sub} • Done ${doneTime}` : row.sub;
+
+        return `
+          <button type="button" class="sap-row${isDone ? ' is-done' : ''}${isNext ? ' is-next' : ''}" data-sap-key="${escapeHtml(row.key)}">
+            <div class="sap-row-left">
+              <span class="sap-check">${isDone ? '✓' : ''}</span>
+              <div class="sap-row-main">
+                <span class="sap-row-title">${escapeHtml(row.label)}</span>
+                <span class="sap-row-sub">${escapeHtml(subLine)}</span>
+              </div>
+            </div>
+            <div class="sap-row-badges">
+              ${isNext ? '<span class="next-badge">NEXT</span>' : ''}
+              ${row.hasSeams ? '<span class="seam-badge">SEAMS</span>' : ''}
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  function initSapSchedule() {
+    $('#sap-start').value = sapState.start ?? '0';
+    $('#sap-end').value = sapState.end ?? '900000';
+    $('#sap-freq').value = sapState.freq ?? '90000';
+
+    const onSapInput = () => {
+      sapState.start = $('#sap-start').value;
+      sapState.end = $('#sap-end').value;
+      sapState.freq = $('#sap-freq').value;
+      saveJSON(STORAGE_KEYS.SAP, sapState);
+      renderSapSchedule();
+    };
+
+    $('#sap-start').addEventListener('input', onSapInput);
+    $('#sap-end').addEventListener('input', onSapInput);
+    $('#sap-freq').addEventListener('input', onSapInput);
+
+    $('#sapScheduleList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sap-key]');
+      if (!btn) return;
+      const key = btn.dataset.sapKey;
+      if (!sapState.doneMap) sapState.doneMap = {};
+      if (sapState.doneMap[key]) {
+        delete sapState.doneMap[key];
+      } else {
+        sapState.doneMap[key] = formatClock(new Date());
+      }
+      saveJSON(STORAGE_KEYS.SAP, sapState);
+      renderSapSchedule();
+    });
+
+    $('#sapResetChecksBtn').addEventListener('click', () => {
+      if (!sapState.doneMap || Object.keys(sapState.doneMap).length === 0) {
+        showToast('No ticked SAP tests to reset');
+        return;
+      }
+      if (confirm('Reset all ticked SAP tests for a new run?')) {
+        sapState.doneMap = {};
+        saveJSON(STORAGE_KEYS.SAP, sapState);
+        renderSapSchedule();
+        showToast('SAP test ticks cleared');
+      }
+    });
+
+    renderSapSchedule();
+  }
+
   // ==================== HOME STATS & LOG CARDS ====================
-  function renderMetricsBlock(sample) {
+  function getSampleDisplayFields(sample) {
     const schema = SAMPLE_TYPES[sample.type];
+    if (!schema) return [];
+    const allFields = [...schema.fields, ...(schema.extraDisplay || [])];
+
+    // Normalize legacy totalAcidity or calculate w/v on the fly if missing
+    const vals = { ...(sample.values || {}) };
+    if (sample.type === 'energy' && vals.acidity === undefined && vals.totalAcidity !== undefined) {
+      vals.acidity = vals.totalAcidity;
+    }
+    if ((sample.type === 'energy' || sample.type === 'alcohol') && !vals.acidityWv) {
+      const wv = calcAcidityWv(vals.acidity, vals.density);
+      if (wv) vals.acidityWv = wv;
+    }
+
+    return { schema, allFields, vals };
+  }
+
+  function renderMetricsBlock(sample) {
+    const { schema, allFields, vals } = getSampleDisplayFields(sample);
     if (!schema) return '';
 
-    const fieldMap = Object.fromEntries(schema.fields.map((f) => [f.key, f]));
+    const fieldMap = Object.fromEntries(allFields.map((f) => [f.key, f]));
 
     if (sample.type === 'ccp' && schema.groups) {
       return schema.groups
         .map((group) => {
           const items = group.keys
             .map((k) => fieldMap[k])
-            .filter((f) => f && sample.values && sample.values[f.key] !== undefined && sample.values[f.key] !== '');
+            .filter((f) => f && vals[f.key] !== undefined && vals[f.key] !== '');
           if (items.length === 0) return '';
           return `
             <div class="log-subhead">${escapeHtml(group.title)}</div>
             <div class="log-metrics">
               ${items
                 .map((f) => {
-                  const val = escapeHtml(sample.values[f.key]);
+                  const val = escapeHtml(vals[f.key]);
                   const unitStr = f.unit ? ` ${f.unit}` : '';
                   return `
                     <div class="metric-item">
@@ -570,16 +943,14 @@
         .join('');
     }
 
-    const items = schema.fields.filter(
-      (f) => sample.values && sample.values[f.key] !== undefined && sample.values[f.key] !== ''
-    );
+    const items = allFields.filter((f) => vals[f.key] !== undefined && vals[f.key] !== '');
     if (items.length === 0) return '';
 
     return `
       <div class="log-metrics">
         ${items
           .map((f) => {
-            const val = escapeHtml(sample.values[f.key]);
+            const val = escapeHtml(vals[f.key]);
             const unitStr = f.unit ? ` ${f.unit}` : '';
             return `
               <div class="metric-item">
@@ -646,7 +1017,7 @@
     if (latest.length === 0) {
       recentWrap.innerHTML = `
         <div class="empty-state">
-          Tap <strong>+ New Sample</strong> above to record an Energy, Alcohol, or CCP check. Everything saves offline on your phone.
+          Tap <strong>+ New Sample</strong> below to record an Energy, Alcohol, or CCP check. Everything saves offline on your phone.
         </div>
       `;
     } else {
@@ -712,11 +1083,11 @@
 
   // ==================== EXPORT, COPY SUMMARY & BACKUP ====================
   function formatSamplePlainText(sample) {
-    const schema = SAMPLE_TYPES[sample.type];
+    const { schema, allFields, vals } = getSampleDisplayFields(sample);
     const header = `[${schema.label} • ${sample.qaStatus || 'Pass'}] ${formatDateISO(sample.timestamp)}${sample.batch ? ` — ${sample.batch}` : ''}`;
-    const lines = schema.fields
-      .filter((f) => sample.values && sample.values[f.key] !== undefined && sample.values[f.key] !== '')
-      .map((f) => `  ${f.label}: ${sample.values[f.key]}${f.unit ? ' ' + f.unit : ''}`);
+    const lines = allFields
+      .filter((f) => vals[f.key] !== undefined && vals[f.key] !== '')
+      .map((f) => `  ${f.label}: ${vals[f.key]}${f.unit ? ' ' + f.unit : ''}`);
     if (sample.notes) lines.push(`  Notes: ${sample.notes}`);
     return [header, ...lines].join('\n');
   }
@@ -726,7 +1097,6 @@
       await navigator.clipboard.writeText(text);
       showToast(successMsg);
     } catch {
-      // Fallback for older mobile webviews
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -767,35 +1137,38 @@
       return;
     }
 
+    const getVal = (s, key) => {
+      const { vals } = getSampleDisplayFields(s);
+      return vals[key] ?? '';
+    };
+
     const columns = [
       { header: 'Date', get: (s) => formatDateISO(s.timestamp).split(' ')[0] },
       { header: 'Time', get: (s) => formatDateISO(s.timestamp).split(' ')[1] || '' },
       { header: 'Type', get: (s) => SAMPLE_TYPES[s.type]?.label || s.type },
       { header: 'Status', get: (s) => s.qaStatus || 'Pass' },
       { header: 'Batch / Product', get: (s) => s.batch || '' },
-      // Energy & Alcohol shared lab metrics
-      { header: 'Density (g/cm3)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? s.values.density : '' },
-      { header: 'CO2 (vol.)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? s.values.co2 : '' },
-      { header: 'O2 (ppm)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? s.values.o2 : '' },
-      // Energy specific
-      { header: 'Brix', get: (s) => s.type === 'energy' ? s.values.brix : '' },
-      { header: 'Energy pH', get: (s) => s.type === 'energy' ? s.values.ph : '' },
-      { header: 'Total Acidity (g/L)', get: (s) => s.type === 'energy' ? s.values.totalAcidity : '' },
-      // Alcohol specific
-      { header: 'Specific Gravity (SG)', get: (s) => s.type === 'alcohol' ? s.values.sg : '' },
-      { header: 'Refractive Index (nD)', get: (s) => s.type === 'alcohol' ? s.values.refractiveIndex : '' },
-      { header: 'Colour (nm)', get: (s) => s.type === 'alcohol' ? s.values.colour : '' },
-      { header: 'Alcohol Acidity (g/L)', get: (s) => s.type === 'alcohol' ? s.values.acidity : '' },
-      // CCP - Air Rinser
-      { header: 'Rinser Left Pressure (bar)', get: (s) => s.type === 'ccp' ? s.values.leftPressure : '' },
-      { header: 'Rinser Right Pressure (bar)', get: (s) => s.type === 'ccp' ? s.values.rightPressure : '' },
-      { header: 'Rinser Left Flow (L/min)', get: (s) => s.type === 'ccp' ? s.values.leftFlow : '' },
-      { header: 'Rinser Right Flow (L/min)', get: (s) => s.type === 'ccp' ? s.values.rightFlow : '' },
+      // Alcohol % ABV
+      { header: 'Alcohol (% ABV)', get: (s) => s.type === 'alcohol' ? getVal(s, 'abv') : '' },
+      // Shared Lab
+      { header: 'Density (g/cm3)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? getVal(s, 'density') : '' },
+      { header: 'SG', get: (s) => s.type === 'alcohol' ? getVal(s, 'sg') : '' },
+      { header: 'CO2 (vol.)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? getVal(s, 'co2') : '' },
+      { header: 'O2 (ppm)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? getVal(s, 'o2') : '' },
+      { header: 'Brix', get: (s) => s.type === 'energy' ? getVal(s, 'brix') : '' },
+      { header: 'Energy pH', get: (s) => s.type === 'energy' ? getVal(s, 'ph') : '' },
+      { header: 'Refractive Index (nD)', get: (s) => s.type === 'alcohol' ? getVal(s, 'refractiveIndex') : '' },
+      { header: 'Colour (nm)', get: (s) => s.type === 'alcohol' ? getVal(s, 'colour') : '' },
+      { header: 'Acidity (w/w)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? getVal(s, 'acidity') : '' },
+      { header: 'Acidity (w/v)', get: (s) => (s.type === 'energy' || s.type === 'alcohol') ? getVal(s, 'acidityWv') : '' },
+      // CCP - Air Rinser (Pressure only)
+      { header: 'Rinser Left Pressure (bar)', get: (s) => s.type === 'ccp' ? getVal(s, 'leftPressure') : '' },
+      { header: 'Rinser Right Pressure (bar)', get: (s) => s.type === 'ccp' ? getVal(s, 'rightPressure') : '' },
       // CCP - Warmer
-      { header: 'Warmer Temp (C)', get: (s) => s.type === 'ccp' ? s.values.temperature : '' },
-      { header: 'Warmer Dew Point (C)', get: (s) => s.type === 'ccp' ? s.values.dewPoint : '' },
-      { header: 'Warmer pH', get: (s) => s.type === 'ccp' ? s.values.ph : '' },
-      { header: 'Warmer Free Chlorine (ppm)', get: (s) => s.type === 'ccp' ? s.values.freeChlorine : '' },
+      { header: 'Warmer Temp (C)', get: (s) => s.type === 'ccp' ? getVal(s, 'temperature') : '' },
+      { header: 'Warmer Dew Point (C)', get: (s) => s.type === 'ccp' ? getVal(s, 'dewPoint') : '' },
+      { header: 'Warmer pH', get: (s) => s.type === 'ccp' ? getVal(s, 'ph') : '' },
+      { header: 'Warmer Free Chlorine (ppm)', get: (s) => s.type === 'ccp' ? getVal(s, 'freeChlorine') : '' },
       // Notes
       { header: 'Notes', get: (s) => s.notes || '' }
     ];
@@ -832,7 +1205,7 @@
     const stamp = new Date().toISOString().slice(0, 10);
     const payload = {
       app: 'LineQA',
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       samples
     };
@@ -929,7 +1302,7 @@
     });
   }
 
-  // ==================== TAB 2: 4-HOUR TIMER WITH TIME INPUT ====================
+  // ==================== TAB 3: 4-HOUR TIMER WITH TIME INPUT ====================
   function playAlertTone() {
     if (!timerState.soundEnabled) return;
     try {
@@ -953,9 +1326,7 @@
         osc.start(now + i * 0.22);
         osc.stop(now + i * 0.22 + 0.21);
       });
-    } catch {
-      // Audio blocked until user gesture
-    }
+    } catch {}
   }
 
   function getConfiguredDurationMs() {
@@ -1038,7 +1409,6 @@
     const startDate = new Date(now);
     startDate.setHours(hh, mm, 0, 0);
 
-    // Night-shift rollover: if entered time is >12h ahead of now, treat as yesterday
     if (startDate.getTime() - now.getTime() > 12 * 60 * 60 * 1000) {
       startDate.setDate(startDate.getDate() - 1);
     }
@@ -1251,6 +1621,7 @@
     initOfflineSupport();
     initNavigation();
     initSampleWorkflow();
+    initSapSchedule();
     initLogsControls();
     initTimer();
     renderAllViews();
