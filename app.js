@@ -710,19 +710,24 @@
     const end = parseCanCount(sapState.end);
     const freq = parseCanCount(sapState.freq);
 
+    const hasValidRange = Number.isFinite(start) && Number.isFinite(end) && end >= start;
+    const totalRun = hasValidRange ? end - start : NaN;
+    const halfQty = hasValidRange ? Math.round(totalRun / 2) : NaN;
+    const midCount = hasValidRange ? start + halfQty : NaN;
+
     if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(freq)) {
-      return { error: 'Enter Start of Run, End of Run, and Testing Frequency (cans).' };
+      return { error: 'Enter Start of Run, End of Run, and Testing Frequency (cans).', hasValidRange, totalRun, halfQty, midCount };
     }
     if (freq <= 0) {
-      return { error: 'Testing frequency must be greater than 0 cans.' };
+      return { error: 'Testing frequency must be greater than 0 cans.', hasValidRange, totalRun, halfQty, midCount };
     }
     if (end < start) {
-      return { error: 'End of Run must be greater than or equal to Start of Run.' };
+      return { error: 'End of Run must be greater than or equal to Start of Run.', hasValidRange, totalRun, halfQty, midCount };
     }
 
     const totalSteps = Math.ceil((end - start) / freq);
     if (totalSteps > 500) {
-      return { error: `That generates ${formatNumber(totalSteps)} tests — check your testing frequency (e.g. 90,000).` };
+      return { error: `That generates ${formatNumber(totalSteps)} tests — check your testing frequency (e.g. 90,000).`, hasValidRange, totalRun, halfQty, midCount };
     }
 
     const rows = [];
@@ -738,21 +743,30 @@
         sub: `${formatNumber(start)} cans`,
         isSor: true,
         isEor: true,
+        isMid: false,
         hasSeams: true
       });
-      return { rows };
+      return { rows, hasValidRange, totalRun, halfQty, midCount };
     }
 
+    let matchedMid = false;
     while (current < end) {
       const isSor = idx === 0;
+      const isMid = !isSor && current === midCount;
+      if (isMid) matchedMid = true;
       rows.push({
         key: String(current),
         index: idx,
         count: current,
         label: isSor ? 'SOR' : formatNumber(current),
-        sub: isSor ? `Start of Run • ${formatNumber(current)} cans` : `Test #${idx + 1} • ${formatNumber(current)} cans`,
+        sub: isSor
+          ? `Start of Run • ${formatNumber(current)} cans`
+          : isMid
+          ? `Test #${idx + 1} • 50% Mid-Run`
+          : `Test #${idx + 1} • ${formatNumber(current)} cans`,
         isSor,
         isEor: false,
+        isMid,
         hasSeams: isSor || idx % 2 === 0
       });
       current += freq;
@@ -768,10 +782,29 @@
       sub: `End of Run • Test #${idx + 1}`,
       isSor: false,
       isEor: true,
+      isMid: false,
       hasSeams: true
     });
 
-    return { rows };
+    // If 50% mark falls between frequency steps, insert a dedicated 50% Mid-Run row in order
+    if (!matchedMid && midCount > start && midCount < end) {
+      const midRow = {
+        key: `mid-${midCount}`,
+        index: -1,
+        count: midCount,
+        label: `50% (${formatNumber(midCount)})`,
+        sub: `Mid-Run Checkpoint • ${formatNumber(halfQty)} cans into run`,
+        isSor: false,
+        isEor: false,
+        isMid: true,
+        hasSeams: false
+      };
+      const insertAt = rows.findIndex((r) => r.count > midCount);
+      if (insertAt >= 0) rows.splice(insertAt, 0, midRow);
+      else rows.push(midRow);
+    }
+
+    return { rows, hasValidRange, totalRun, halfQty, midCount };
   }
 
   function renderSapSchedule() {
@@ -781,8 +814,24 @@
     const homeCard = $('#homeNextSapCard');
     const homeVal = $('#homeNextSapVal');
     const homeBadge = $('#homeNextSapBadge');
+    const midVal = $('#sapMidVal');
+    const midSub = $('#sapMidSub');
 
     const result = generateSapTests();
+
+    // Update live 50% Quantity readout right under SOR & EOR
+    if (result.hasValidRange) {
+      const start = parseCanCount(sapState.start);
+      midVal.textContent = `${formatNumber(result.midCount)} cans`;
+      midSub.textContent =
+        start > 0
+          ? `Total run: ${formatNumber(result.totalRun)} cans • 50% qty: ${formatNumber(result.halfQty)} cans (at ${formatNumber(result.midCount)})`
+          : `Total run: ${formatNumber(result.totalRun)} cans • 50% at ${formatNumber(result.midCount)} cans`;
+    } else {
+      midVal.textContent = '—';
+      midSub.textContent = 'Enter SOR and EOR to calculate 50% quantity';
+    }
+
     if (result.error) {
       summaryText.textContent = 'Check run inputs';
       progressText.textContent = '—';
@@ -797,7 +846,7 @@
     const doneCount = rows.filter((r) => Boolean(doneMap[r.key])).length;
     const nextRow = rows.find((r) => !doneMap[r.key]) || null;
 
-    summaryText.textContent = `${rows.length} SAP tests • ${seamCount} seam checks`;
+    summaryText.textContent = `${rows.length} checkpoints • ${seamCount} seam checks`;
     progressText.textContent = `${doneCount} / ${rows.length} done`;
 
     // Update Home Next SAP Test banner
@@ -807,11 +856,13 @@
         ? `SOR (${formatNumber(nextRow.count)} cans)`
         : nextRow.isEor
         ? `EOR (${formatNumber(nextRow.count)} cans)`
-        : `${formatNumber(nextRow.count)} cans`;
+        : nextRow.isMid && nextRow.index === -1
+        ? `50% Mid-Run (${formatNumber(nextRow.count)} cans)`
+        : `${formatNumber(nextRow.count)} cans${nextRow.isMid ? ' • 50%' : ''}`;
       homeBadge.classList.toggle('hidden', !nextRow.hasSeams);
     } else if (rows.length > 0) {
       homeCard.classList.remove('hidden');
-      homeVal.textContent = `Run complete (${rows.length}/${rows.length} tests done)`;
+      homeVal.textContent = `Run complete (${rows.length}/${rows.length} done)`;
       homeBadge.classList.add('hidden');
     } else {
       homeCard.classList.add('hidden');
@@ -825,7 +876,7 @@
         const subLine = isDone ? `${row.sub} • Done ${doneTime}` : row.sub;
 
         return `
-          <button type="button" class="sap-row${isDone ? ' is-done' : ''}${isNext ? ' is-next' : ''}" data-sap-key="${escapeHtml(row.key)}">
+          <button type="button" class="sap-row${isDone ? ' is-done' : ''}${isNext ? ' is-next' : ''}${row.isMid ? ' is-mid' : ''}" data-sap-key="${escapeHtml(row.key)}">
             <div class="sap-row-left">
               <span class="sap-check">${isDone ? '✓' : ''}</span>
               <div class="sap-row-main">
@@ -835,6 +886,7 @@
             </div>
             <div class="sap-row-badges">
               ${isNext ? '<span class="next-badge">NEXT</span>' : ''}
+              ${row.isMid ? '<span class="mid-badge">50%</span>' : ''}
               ${row.hasSeams ? '<span class="seam-badge">SEAMS</span>' : ''}
             </div>
           </button>

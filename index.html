@@ -396,6 +396,16 @@
               <label for="sap-end">End of Run (EOR) <span class="unit">cans</span></label>
               <input id="sap-end" type="text" inputmode="numeric" placeholder="900,000" value="900000" />
             </div>
+
+            <!-- Auto-Calculated 50% Run Quantity -->
+            <div class="calc-box sap-mid-box" id="sapMidBox">
+              <div class="calc-row">
+                <span class="calc-label">50% Quantity (Mid-Run)</span>
+                <span id="sapMidVal" class="calc-val">450,000</span>
+              </div>
+              <span id="sapMidSub" class="calc-formula">Total run: 900,000 cans • 50% at 450,000 cans</span>
+            </div>
+
             <div class="field">
               <label for="sap-freq">Testing Frequency (SKU) <span class="unit">cans</span></label>
               <input id="sap-freq" type="text" inputmode="numeric" placeholder="90,000" value="90000" />
